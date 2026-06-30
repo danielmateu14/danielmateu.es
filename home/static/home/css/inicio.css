@@ -1,23 +1,55 @@
 /* Hero Section */
 .hero-section {
     position: relative;
-    background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+    background: #0a0a0a;
     color: white;
     overflow: hidden;
     padding-bottom: 2rem;
-    min-height: 95vh; 
+    min-height: 95vh;
     display: flex;
     align-items: center;
 }
 
+/* Escena 3D de fondo */
+.hero-3d-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+}
+
+.hero-3d-bg spline-viewer {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Todo el contenido del hero deja PASAR el ratón a la escena 3D, así el robot sigue
+   el cursor de forma continua (sobre el texto y la foto) sin pegar saltos.
+   Solo los enlaces/botones vuelven a capturar el ratón para poder hacer clic. */
+.hero-section .container {
+    pointer-events: none;
+}
+
+.hero-section .container a,
+.hero-section .container .btn {
+    pointer-events: auto;
+}
+
+/* Overlay: oscuro a la izquierda (legibilidad del texto), transparente a la derecha (se ve el 3D) */
 .hero-overlay {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.2);
+    background:
+        linear-gradient(90deg, rgba(10, 10, 10, 0.95) 0%, rgba(10, 10, 10, 0.75) 35%, rgba(10, 10, 10, 0.2) 65%, rgba(10, 10, 10, 0) 100%),
+        linear-gradient(0deg, rgba(10, 10, 10, 0.6) 0%, rgba(10, 10, 10, 0) 40%);
     z-index: 1;
+    pointer-events: none;
 }
 
 /* Partículas animadas de fondo */
@@ -130,7 +162,7 @@
 
 /* Botones con efectos */
 .btn-custom-primary {
-    background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
+    background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
     border: none;
     padding: 15px 35px;
     font-weight: 600;
@@ -166,7 +198,7 @@
 
 .btn-custom-secondary {
     background: rgba(255, 255, 255, 0.9);
-    color: #8b5cf6;
+    color: #ef4444;
     border: 2px solid rgba(255, 255, 255, 0.9);
     padding: 15px 35px;
     font-weight: 600;
@@ -185,7 +217,7 @@
     left: -100%;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.1), transparent);
+    background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.1), transparent);
     transition: left 0.5s;
 }
 
@@ -194,11 +226,11 @@
 }
 
 .btn-custom-secondary:hover {
-    background: #8b5cf6;
+    background: #ef4444;
     color: white;
-    border-color: #8b5cf6;
+    border-color: #ef4444;
     transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+    box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
 }
 
 /* Hero Image con efectos */
@@ -208,6 +240,9 @@
     justify-content: center;
     align-items: center;
     animation: slideInFromRight 1s ease-out 0.5s both;
+    /* La foto no captura el ratón: el robot del fondo sigue mirando el cursor
+       aunque pase por encima de la imagen. */
+    pointer-events: none;
 }
 
 .image-container {
@@ -228,7 +263,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: linear-gradient(45deg, rgba(139, 92, 246, 0.1), rgba(6, 182, 212, 0.1));
+    background: linear-gradient(45deg, rgba(239, 68, 68, 0.1), rgba(185, 28, 28, 0.1));
     opacity: 0;
     transition: opacity 0.4s ease;
     z-index: 1;
@@ -240,8 +275,8 @@
 
 .image-container:hover {
     transform: translateY(-8px) scale(1.02);
-    box-shadow: 0 20px 60px rgba(139, 92, 246, 0.3);
-    border-color: rgba(6, 182, 212, 0.5);
+    box-shadow: 0 20px 60px rgba(239, 68, 68, 0.3);
+    border-color: rgba(185, 28, 28, 0.5);
 }
 
 .hero-section .hero-image .image-container img {
@@ -347,10 +382,11 @@
 
 /* About Section */
 .about-content {
-    background: white;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
     padding: 2rem;
     border-radius: 15px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     height: 100%;
 }
 
@@ -398,7 +434,7 @@
     top: 0;
     bottom: 0;
     width: 2px;
-    background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
 }
 
 .timeline-content {
@@ -408,7 +444,7 @@
 .experience-tech {
     margin-top: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid #eee;
+    border-top: 1px solid var(--border-color);
 }
 
 /* Projects Section */
@@ -427,7 +463,7 @@
 
 .project-image {
     height: 200px;
-    background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -452,7 +488,7 @@
 
 /* Contact Section */
 #contacto {
-    background: linear-gradient(135deg, #1e293b 0%, #334155 100%) !important;
+    background: linear-gradient(135deg, #0d0d0d 0%, #161616 100%) !important;
     color: white;
 }
 
@@ -487,18 +523,18 @@
 }
 
 .contact-link:hover i {
-    color: #06b6d4 !important;
+    color: #f87171 !important;
     transform: translateY(-3px);
     transition: all 0.3s ease;
 }
 
 .contact-link:hover h5 {
-    color: #8b5cf6;
+    color: #f87171;
     transition: all 0.3s ease;
 }
 
 .contact-link:hover .contact-text {
-    color: #06b6d4;
+    color: #f87171;
     transition: all 0.3s ease;
 }
 
@@ -750,11 +786,11 @@
 
 .project-card {
     transition: all 0.3s ease;
-    border: none;
+    border: 1px solid var(--border-color);
     border-radius: 15px;
     overflow: hidden;
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-    background: white;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+    background: var(--surface-elevated);
 }
 
 .project-card:hover {
@@ -766,7 +802,7 @@
     position: relative;
     height: 220px;
     overflow: hidden;
-    background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
 }
 
 .project-image img {
@@ -786,7 +822,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(139, 92, 246, 0.9);
+    background: rgba(239, 68, 68, 0.9);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -823,7 +859,7 @@
 /* Placeholder mejorado */
 .project-placeholder {
     height: 100%;
-    background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -883,11 +919,11 @@
     font-size: 1.25rem;
     font-weight: 600;
     margin-bottom: 1rem;
-    color: #333;
+    color: var(--text-color);
 }
 
 .project-card .card-text {
-    color: #666;
+    color: var(--text-muted);
     line-height: 1.6;
     margin-bottom: 1rem;
 }
@@ -917,33 +953,34 @@
 }
 
 .project-actions .btn-primary {
-    background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
     border: none;
     flex-grow: 1;
 }
 
 .project-actions .btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(139, 92, 246, 0.3);
+    box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
 }
 
 .project-actions .btn-outline-secondary {
-    border-color: #dee2e6;
-    color: #6c757d;
+    border-color: var(--border-color);
+    color: var(--text-muted);
 }
 
 .project-actions .btn-outline-secondary:hover {
-    background: #6c757d;
-    border-color: #6c757d;
-    color: white;
+    background: var(--surface-elevated);
+    border-color: var(--accent-color);
+    color: var(--text-color);
 }
 
 /* Mensaje sin proyectos */
 .no-projects-message {
-    background: white;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
     padding: 4rem 3rem;
     border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     text-align: center;
     margin: 2rem 0;
 }
@@ -951,7 +988,7 @@
 .no-projects-icon {
     width: 100px;
     height: 100px;
-    background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -967,7 +1004,7 @@
     left: -5px;
     right: -5px;
     bottom: -5px;
-    border: 2px solid rgba(139, 92, 246, 0.2);
+    border: 2px solid rgba(239, 68, 68, 0.2);
     border-radius: 50%;
     animation: pulse-ring 2s ease-in-out infinite;
 }
@@ -978,13 +1015,13 @@
 }
 
 .no-projects-message h4 {
-    color: #333;
+    color: var(--text-color);
     margin-bottom: 1rem;
     font-weight: 600;
 }
 
 .no-projects-message .lead {
-    color: #666;
+    color: var(--text-muted);
     margin-bottom: 2rem;
 }
 
@@ -1063,5 +1100,162 @@
     
     .no-projects-message {
         padding: 2rem 1.5rem;
+    }
+}
+
+/* Hero 3D - ajustes responsive */
+@media (max-width: 991.98px) {
+    .hero-overlay {
+        background:
+            linear-gradient(180deg, rgba(10, 10, 10, 0.6) 0%, rgba(10, 10, 10, 0.82) 100%);
+    }
+    .hero-3d-bg {
+        opacity: 0.55;
+    }
+}
+
+/* ============================================================
+   Sección "Mis Proyectos" — efecto PINNED scrollytelling
+   Inspirado en modern-hero (21st.dev): el bloque se queda fijo
+   (.proyectos-pin = sticky a pantalla completa) mientras el
+   contenedor alto (.proyectos-scroll) aporta "recorrido" de
+   scroll. Durante ese recorrido (--p de 0 → 1) las tarjetas
+   entran grandes y dispersas con parallax desde distintas
+   posiciones/profundidades, y al final se ensamblan en la
+   rejilla mientras aparecen el título y el botón.
+
+   FALLBACK: sin la clase .reveal-active (JS off / reduce-motion
+   / móvil) NO se activa el pin: layout normal y todo visible.
+   La variable --p (0 → 1) la actualiza inicio.js.
+   ============================================================ */
+.proyectos-section {
+    --p: 0;
+    position: relative;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* --- ACTIVO (con JS, desktop) ------------------------------- */
+
+/* Contenedor alto: cuanto más alto, más largo dura el efecto.
+   El montaje termina ~al 60% del recorrido (ver multiplicadores
+   de .reveal-card / .proy-header); el 40% restante es "settle":
+   la rejilla se queda fija y cuadrada antes de pasar a Contacto. */
+.proyectos-section.reveal-active .proyectos-scroll {
+    position: relative;
+    height: 230vh;
+}
+
+/* Escenario que se queda pegado ocupando la pantalla.
+   padding-top reserva el alto del navbar fijo para que el título
+   no quede tapado al centrar el contenido. */
+.proyectos-section.reveal-active .proyectos-pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding-top: var(--navbar-height, 76px);
+}
+
+/* Escala el bloque para que SIEMPRE quepa en la altura disponible
+   (--fit lo calcula inicio.js). En pantallas altas vale 1 (tamaño
+   completo); en pantallas bajas reduce en lugar de recortar. */
+.proyectos-section.reveal-active .proyectos-pin .container {
+    transform: scale(var(--fit, 1));
+    transform-origin: center center;
+}
+
+/* Compactación LIGERA en pinned: tamaño casi como el original, solo
+   se le quita un pelín. El botón se ancla al fondo del escenario
+   (fuera del bloque centrado) para liberar alto y dejar tarjetas grandes. */
+.proyectos-section.reveal-active .proyectos-pin .proy-header {
+    margin-bottom: 1rem;
+}
+.proyectos-section.reveal-active .proyectos-pin .project-image {
+    height: 200px;               /* original 220, solo un poco menos */
+}
+.proyectos-section.reveal-active .proyectos-pin .card-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;       /* descripción a 3 líneas */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.proyectos-section.reveal-active .proyectos-pin .reveal-card.mb-4 {
+    margin-bottom: 0 !important;
+}
+
+/* Botón "Ver todos" anclado al fondo del escenario: no ocupa alto
+   del bloque, así las tarjetas pueden ir a tamaño casi completo. */
+.proyectos-section.reveal-active .proyectos-pin > .proy-outro {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1.5rem;
+    margin: 0;
+    z-index: 2;
+}
+
+/* Resplandor rojo de fondo, ESTÁTICO (no se anima por frame → 0 coste
+   de repintado durante el scroll, ni capa GPU permanente). */
+.proyectos-section.reveal-active .proy-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 50%,
+        rgba(239, 68, 68, 0.16) 0%,
+        rgba(239, 68, 68, 0) 70%);
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.proyectos-section.reveal-active .proyectos-pin .container {
+    position: relative;
+    z-index: 1;
+}
+
+/* Título, botón y tarjetas: la coreografía (opacidad, posición, vuelo y
+   ensamblado) la calcula y aplica INLINE inicio.js, por rendimiento.
+   Sin will-change permanente: el navegador promueve la capa solo durante
+   el transform y la libera al acabar (no satura el compositor en reposo).
+   Aquí solo dejamos el z-index del collage. */
+.proyectos-section.reveal-active .reveal-card:nth-child(1) { z-index: 1; }
+.proyectos-section.reveal-active .reveal-card:nth-child(2) { z-index: 3; }
+.proyectos-section.reveal-active .reveal-card:nth-child(3) { z-index: 2; }
+
+/* --- Móvil: desactiva el pin (layout normal, sin huecos) ----- */
+@media (max-width: 768px) {
+    .proyectos-section.reveal-active .proyectos-scroll { height: auto; }
+    .proyectos-section.reveal-active .proyectos-pin {
+        position: static;
+        height: auto;
+        overflow: visible;
+        padding: 4rem 0;
+    }
+    .proyectos-section.reveal-active .reveal-card,
+    .proyectos-section.reveal-active .proy-header,
+    .proyectos-section.reveal-active .proy-outro,
+    .proyectos-section.reveal-active .proyectos-pin .container {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+/* --- Reduce-motion: sin animación, todo visible -------------- */
+@media (prefers-reduced-motion: reduce) {
+    .proyectos-section.reveal-active .proyectos-scroll { height: auto; }
+    .proyectos-section.reveal-active .proyectos-pin {
+        position: static;
+        height: auto;
+        overflow: visible;
+        padding: 4rem 0;
+    }
+    .proyectos-section.reveal-active .reveal-card,
+    .proyectos-section.reveal-active .proy-header,
+    .proyectos-section.reveal-active .proy-outro,
+    .proyectos-section.reveal-active .proyectos-pin .container {
+        transform: none;
+        opacity: 1;
     }
 }

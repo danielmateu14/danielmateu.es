@@ -312,4 +312,48 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.particle, .floating-icon').forEach(element => {
         intersectionObserver.observe(element);
     });
+
+    // ============================================================
+    // Reveal scroll-driven de la sección "Mis Proyectos"
+    // Inspirado en el efecto modern-hero (clip-path + parallax).
+    // Actualiza la variable CSS --p (0 → 1) según cuánto se ha
+    // desplazado la sección dentro del viewport. El resto del
+    // efecto (clip-path, transforms, fade escalonado) vive en CSS.
+    // ============================================================
+    (function initProyectosReveal() {
+        const section = document.querySelector('.proyectos-section');
+        if (!section) return;
+
+        // Respeta la preferencia del usuario: sin animación, todo visible.
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            section.classList.add('reveal-active');
+            section.style.setProperty('--p', '1');
+            return;
+        }
+
+        section.classList.add('reveal-active');
+
+        let ticking = false;
+        function updateReveal() {
+            const rect = section.getBoundingClientRect();
+            const vh = window.innerHeight || document.documentElement.clientHeight;
+            const start = vh * 0.95; // empieza a revelarse al asomar por abajo
+            const end = vh * 0.35;   // totalmente revelada
+            let p = (start - rect.top) / (start - end);
+            p = Math.min(1, Math.max(0, p));
+            section.style.setProperty('--p', p.toFixed(3));
+            ticking = false;
+        }
+
+        function onRevealScroll() {
+            if (!ticking) {
+                requestAnimationFrame(updateReveal);
+                ticking = true;
+            }
+        }
+
+        window.addEventListener('scroll', onRevealScroll, { passive: true });
+        window.addEventListener('resize', onRevealScroll, { passive: true });
+        updateReveal(); // estado inicial (por si ya está en pantalla)
+    })();
 });
