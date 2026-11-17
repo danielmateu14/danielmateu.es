@@ -34,7 +34,7 @@ DISCO_PC='D:\backups_portfolio'
 SSH_HOST="Portfolio"   # alias de ~/.ssh/config en el PC (ver DEPLOY-HETZNER.md)
 
 # Datos de las apps fuera de /var/www (rutas DB_PATH, MEDIA_ROOT... de los .env)
-DATOS_APPS=(autopadel ciclossarabia control cuentas marketing marketing-dev papeleria ready4padel restaurante scriptlab-javi tienda-bicis)
+DATOS_APPS=(autopadel ciclossarabia control conchigestion marketing marketing-dev papeleria ready4padel restaurante scriptlab-javi tienda-bicis)
 
 fallo() { echo "COPIA FALLIDA: $*" >&2; exit 1; }
 
@@ -182,7 +182,7 @@ nice -n 10 ionice -c3 tar -czf "${PARCIAL}" \
     --warning=no-file-changed --warning=no-file-removed --warning=no-file-ignored \
     --exclude=venv --exclude=.venv --exclude=node_modules --exclude=staticfiles \
     --exclude=__pycache__ --exclude='*.pyc' --exclude=.cache \
-    --exclude='var/lib/marketing/tmp' \
+    --exclude='var/lib/marketing/tmp' --exclude='var/lib/conchigestion/modelos' \
     --anchored --exclude='var/*.sqlite3' --exclude='var/*.sqlite3-journal' \
     --exclude='var/*.sqlite3-wal' --exclude='var/*.sqlite3-shm' \
     -C "${W}" LEEME.txt bd entorno \
