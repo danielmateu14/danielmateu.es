@@ -47,7 +47,7 @@ DISCO_PC='D:\backups_portfolio'
 SSH_HOST="Portfolio"   # alias de ~/.ssh/config en el PC (ver DEPLOY-HETZNER.md)
 
 # Datos de las apps fuera de /var/www (rutas DB_PATH, MEDIA_ROOT... de los .env)
-DATOS_APPS=(autopadel ciclossarabia constata control conchigestion escucha holgura inspeqr marketing marketing-dev paladium papeleria ready4padel restaurante restaurantes scriptlab-javi senda shawarma tienda-bicis tiendas)
+DATOS_APPS=(autopadel constata control conchigestion escucha holgura inspeqr marketing marketing-dev paladium papeleria ready4padel restaurante restaurantes scriptlab-javi senda shawarma tienda-bicis tiendas)
 
 fallo() { echo "COPIA FALLIDA: $*" >&2; exit 1; }
 
