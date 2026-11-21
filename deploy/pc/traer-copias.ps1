@@ -26,7 +26,8 @@ $Servidores = @(
     # Un servidor que aun no este preparado sale en el log y no pasa nada.
     @{ Nombre = 'portfolio';    Alias = 'Portfolio';    Comando = 'backup-completo --salida' },
     @{ Nombre = 'ciclos';       Alias = 'ciclos';       Comando = 'backup-completo --salida' },
-    @{ Nombre = 'electricidad'; Alias = 'electricidad'; Comando = 'backup-completo --salida' }
+    # Electricidad Mateu: se entra como «admin» (no root), así que va con sudo (regla de sudoers solo para esto)
+    @{ Nombre = 'electricidad'; Alias = 'electricidad'; Comando = 'sudo -n backup-completo --salida' }
 )
 # ----------------------------------------------------------------------------
 
