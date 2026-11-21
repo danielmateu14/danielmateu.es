@@ -19,10 +19,23 @@
 #   Deja el archivo en /var/backups/completo/ (guarda los 3 ultimos) e imprime
 #   el comando para bajarlo desde el PC de Windows.
 #
+#   backup-completo --salida   (21/11/2026: lo usa traer-copias.ps1 en el PC)
+#   Escribe el .tar.gz por la salida estandar en vez de guardarlo aqui: el PC se
+#   lo lleva directamente y en el disco del servidor solo ocupan sitio, mientras
+#   dura, los volcados de las bases. Los mensajes van a stderr. Deja fuera los
+#   videos de marketing (se borran solos a los 7 dias) y no verifica: lo hace el PC.
+#
 # Instalar el atajo:
 #   ln -sf /var/www/danielmateu.es/deploy/backup-completo.sh /usr/local/bin/backup-completo
 set -euo pipefail
 cd /   # sudo -u postgres se queja si no puede entrar en el directorio actual
+
+SALIDA=0
+exec 3>&1                                  # fd 3 = donde escribe tar con "-f -"
+if [[ "${1:-}" == "--salida" ]]; then
+    SALIDA=1
+    exec 1>&2                              # todo lo demas, a stderr
+fi
 
 DEST="/var/backups/completo"
 GUARDAR=3
@@ -34,7 +47,7 @@ DISCO_PC='D:\backups_portfolio'
 SSH_HOST="Portfolio"   # alias de ~/.ssh/config en el PC (ver DEPLOY-HETZNER.md)
 
 # Datos de las apps fuera de /var/www (rutas DB_PATH, MEDIA_ROOT... de los .env)
-DATOS_APPS=(autopadel ciclossarabia control conchigestion marketing marketing-dev papeleria ready4padel restaurante scriptlab-javi tienda-bicis)
+DATOS_APPS=(autopadel ciclossarabia constata control conchigestion escucha holgura inspeqr marketing marketing-dev paladium papeleria ready4padel restaurante restaurantes scriptlab-javi senda shawarma tienda-bicis tiendas)
 
 fallo() { echo "COPIA FALLIDA: $*" >&2; exit 1; }
 
@@ -42,7 +55,8 @@ mkdir -p "${DEST}"
 chmod 700 "${DEST}"   # dentro van los .env y los volcados: solo root
 
 libre_mb="$(df -Pm "${DEST}" | awk 'NR==2 {print $4}')"
-(( libre_mb > 3000 )) || fallo "solo quedan ${libre_mb} MB libres en el disco"
+minimo_mb=3000; (( SALIDA )) && minimo_mb=1500   # con --salida solo hacen falta los volcados
+(( libre_mb > minimo_mb )) || fallo "solo quedan ${libre_mb} MB libres en el disco"
 
 W="$(mktemp -d "${DEST}/.trabajo.XXXXXX")"
 trap 'rm -rf "${W}" "${PARCIAL}"' EXIT
@@ -134,6 +148,7 @@ QUE HAY DENTRO
   etc/                     nginx, systemd, cron, letsencrypt, fail2ban, postgresql, ssh
   entorno/                 pip freeze por proyecto, paquetes apt, servicios activos, crontabs
   No incluye Redis: solo es cache y cola de tareas, se rellena solo.
+  Tampoco los modelos de voz de Escucha (/var/lib/escucha/modelos): se vuelven a descargar.$( (( SALIDA )) && printf '\n  Copia diaria para el PC: sin los videos de marketing (se borran solos a los 7 dias).')
 
 RESTAURAR UN SOLO PROYECTO (ej. marketing), en el servidor actual
   mkdir /root/r && tar xzf ${NOMBRE}.tar.gz -C /root/r
@@ -176,19 +191,33 @@ done
 # Proyectos retirados y archivados (p. ej. la demo bicis, 14/11/2026): que lleguen también al disco externo
 [[ -d /var/backups/archivo ]] && DATOS+=("var/backups/archivo")
 
+EXTRA=()
+if (( SALIDA )); then
+    EXTRA+=(--exclude='var/lib/marketing/media/videos')
+    DESTINO_TAR=-
+else
+    DESTINO_TAR="${PARCIAL}"
+fi
+
 echo "Empaquetando (medio minuto aprox.)..."
 rc=0
-nice -n 10 ionice -c3 tar -czf "${PARCIAL}" \
+nice -n 10 ionice -c3 tar -czf "${DESTINO_TAR}" "${EXTRA[@]}" \
     --warning=no-file-changed --warning=no-file-removed --warning=no-file-ignored \
     --exclude=venv --exclude=.venv --exclude=node_modules --exclude=staticfiles \
     --exclude=__pycache__ --exclude='*.pyc' --exclude=.cache \
     --exclude='var/lib/marketing/tmp' --exclude='var/lib/conchigestion/modelos' \
+    --exclude='var/lib/escucha/modelos' \
     --anchored --exclude='var/*.sqlite3' --exclude='var/*.sqlite3-journal' \
     --exclude='var/*.sqlite3-wal' --exclude='var/*.sqlite3-shm' \
     -C "${W}" LEEME.txt bd entorno \
-    -C / var/www "${DATOS[@]}" "${SISTEMA[@]}" || rc=$?
+    -C / var/www "${DATOS[@]}" "${SISTEMA[@]}" >&3 || rc=$?
 # 1 = algun fichero cambio mientras se leia (logs, sesiones): no invalida la copia
 (( rc <= 1 )) || fallo "tar termino con codigo ${rc}"
+
+if (( SALIDA )); then
+    echo "Copia ${NOMBRE} enviada. La verifica el PC al recibirla (traer-copias.ps1)."
+    exit 0
+fi
 
 # ---------------------------------------------------------------------------
 # 6) Verificar el archivo y publicarlo
