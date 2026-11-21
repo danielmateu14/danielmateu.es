@@ -8,8 +8,8 @@ Requires=postgresql.service
 After=network.target postgresql.service
 
 [Service]
-User=www-data
-Group=www-data
+User=demos
+Group=demos
 WorkingDirectory=/var/www/danielmateu.es
 EnvironmentFile=/var/www/danielmateu.es/.env
 

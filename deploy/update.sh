@@ -17,9 +17,9 @@ set -a; source "${APP_DIR}/.env"; set +a
 ./venv/bin/python manage.py migrate --noinput
 ./venv/bin/python manage.py collectstatic --noinput
 
-# El pull y el collectstatic corren como root: devuelve los ficheros a www-data,
+# El pull y el collectstatic corren como root: devuelve los ficheros a demos,
 # o gunicorn no podra escribir en media/ y nginx no leera los estaticos nuevos.
-chown -R www-data:www-data "${APP_DIR}/media" "${APP_DIR}/staticfiles"
+chown -R demos:demos "${APP_DIR}/media" "${APP_DIR}/staticfiles"
 
 echo ">>> reiniciando gunicorn..."
 systemctl restart gunicorn
