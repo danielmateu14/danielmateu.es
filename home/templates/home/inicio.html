@@ -5,6 +5,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'home/css/inicio.css' %}">
+<link rel="stylesheet" href="{% static 'videojuegos/css/videojuegos.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -303,6 +304,69 @@
       </div>
       </div>
 </section>
+
+<!-- Videojuegos (05/12/2026): juegos web que se juegan en el navegador.
+     Solo sale si hay alguno publicado (admin > Videojuegos). -->
+{% if videojuegos_destacados %}
+<section id="videojuegos" class="proyectos-section videojuegos-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center proy-header">
+                <h2 class="section-title">Videojuegos</h2>
+                <p class="section-subtitle">
+                    Juegos que he desarrollado y que se juegan en el navegador, sin instalar nada
+                </p>
+            </div>
+        </div>
+        <div class="row proy-grid justify-content-center">
+            {% for juego in videojuegos_destacados %}
+            <div class="col-lg-4 mb-4">
+                <div class="project-card card h-100">
+                    <div class="project-image">
+                        {% if juego.imagen %}
+                            <img src="{{ juego.imagen.url }}" alt="{{ juego.titulo }}" class="img-fluid" loading="lazy">
+                        {% else %}
+                            <div class="project-placeholder">
+                                <div class="placeholder-icon">
+                                    <i class="fas fa-gamepad"></i>
+                                </div>
+                                <div class="placeholder-content">
+                                    <h6>{{ juego.titulo }}</h6>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ juego.titulo }}</h5>
+                        <p class="card-text" data-fill-clamp>{{ juego.resumen }}</p>
+                        {% include 'videojuegos/_ficha.html' %}
+                        {% if juego.tecnologias.all %}
+                        <div class="project-tech mb-3">
+                            {% for tech in juego.tecnologias.all|slice:":3" %}
+                                <span class="badge me-1" style="background-color: #ef4444;">{{ tech.nombre }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="project-actions">
+                            <a href="{{ juego.enlace }}" target="_blank" rel="noopener" class="btn btn-primary">
+                                <i class="fas fa-play me-1"></i>Jugar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if total_videojuegos > 3 %}
+        <div class="text-center proy-outro">
+            <a href="{% url 'videojuegos:lista' %}" class="btn btn-outline-primary">
+                <i class="fas fa-gamepad me-2"></i>Ver todos los videojuegos
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
 
 <!-- Contacto Section -->
 <section id="contacto" class="section-padding">

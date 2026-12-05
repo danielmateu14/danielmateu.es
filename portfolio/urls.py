@@ -6,7 +6,8 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('home.urls', namespace='home')),
-    path('proyectos/', include('proyectos.urls', namespace='proyectos'))
+    path('proyectos/', include('proyectos.urls', namespace='proyectos')),
+    path('videojuegos/', include('videojuegos.urls', namespace='videojuegos')),
 ]
 
 if settings.DEBUG:

@@ -46,6 +46,7 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 APPS_PROPIAS = [
     'home',
     'proyectos',
+    'videojuegos',
 ]
 
 INSTALLED_APPS = [
@@ -80,6 +81,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'videojuegos.context_processors.hay_videojuegos',
             ],
         },
     },

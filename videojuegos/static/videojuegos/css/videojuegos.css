@@ -1,0 +1,16 @@
+/* Sección «Videojuegos» (05/12/2026): tarjetas como las de proyectos,
+   con una línea de ficha (plataforma y aviso). Solo colores --text-*. */
+.juego-ficha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+}
+.juego-ficha .juego-aviso {
+    color: var(--text-color);
+}
+.juego-ficha i {
+    color: #ef4444;
+}
