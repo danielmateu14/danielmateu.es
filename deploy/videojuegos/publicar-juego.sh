@@ -11,6 +11,7 @@
 #   publicar-juego <juego> --lista          versiones guardadas (la actual, marcada)
 #   publicar-juego <juego> --anterior       vuelve a la versión anterior a la actual
 #   publicar-juego <juego> --version <v>    activa una versión concreta de la lista
+#   publicar-juego <juego> --compartir      añade a la versión actual la vista previa de <juego>/compartir/
 #
 # Se guardan las 3 últimas versiones (y siempre la actual). Instalado como
 # /usr/local/bin/publicar-juego -> /var/www/danielmateu.es/deploy/videojuegos/publicar-juego.sh
@@ -20,7 +21,7 @@ set -euo pipefail
 BASE=/var/www/videojuegos
 CONSERVAR=3
 
-uso() { sed -n '9,13p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+uso() { sed -n '9,14p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 fallo() { echo "ERROR: $*" >&2; exit 1; }
 
 [ $# -ge 2 ] || uso
@@ -41,6 +42,28 @@ activar() {
     ln -sfn "releases/$v" "$dir/.current.nuevo"
     mv -Tf "$dir/.current.nuevo" "$dir/current"
     echo "Activa: $v  ->  $url"
+}
+
+# Vista previa al compartir el enlace (WhatsApp, redes): si existe <juego>/compartir/meta.html,
+# las imágenes de compartir/ van a la raíz de la versión y meta.html se mete en el <head>,
+# salvo que el juego ya traiga su propio og:image. compartir/ está fuera de releases/, así
+# que sobrevive a cada `npm run deploy` del PC.
+compartir() {
+    local v=$1
+    [ -f "$dir/compartir/meta.html" ] || return 0
+    find "$dir/compartir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \) -exec cp -t "$v" {} +
+    grep -q 'og:image' "$v/index.html" && return 0
+    python3 -I - "$v/index.html" "$dir/compartir/meta.html" <<'PY'
+import sys
+html_path, meta_path = sys.argv[1], sys.argv[2]
+html = open(html_path, encoding='utf-8').read()
+meta = open(meta_path, encoding='utf-8').read().strip()
+i = html.lower().find('</head>')
+if i == -1:
+    sys.exit('index.html sin </head>: no se añade la vista previa')
+open(html_path, 'w', encoding='utf-8').write(html[:i] + meta + '\n' + html[i:])
+PY
+    echo "Vista previa para compartir añadida"
 }
 
 podar() {
@@ -71,6 +94,13 @@ case $accion in
         [ $# -ge 3 ] || uso
         activar "$3"
         ;;
+    --compartir)
+        act=$(actual)
+        [ -n "$act" ] || fallo "no hay ninguna versión activa"
+        compartir "$releases/$act"
+        gzip -9 -n -k -f -- "$releases/$act/index.html"
+        chmod -R u=rwX,go=rX "$releases/$act"
+        ;;
     -*)
         uso
         ;;
@@ -89,6 +119,7 @@ case $accion in
         fi
         # Fuera ficheros de sistema que se cuelan desde Windows/macOS.
         find "$tmp" \( -name 'Thumbs.db' -o -name 'desktop.ini' -o -name '.DS_Store' \) -delete
+        compartir "$tmp"
         # Copia comprimida al lado de cada fichero de texto o 3D: nginx la sirve
         # tal cual (gzip_static) sin comprimir en cada visita.
         find "$tmp" -type f -size +1k \( -iname '*.js' -o -iname '*.mjs' -o -iname '*.css' -o -iname '*.html' \
