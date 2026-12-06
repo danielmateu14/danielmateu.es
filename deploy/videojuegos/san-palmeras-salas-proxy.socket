@@ -1,0 +1,10 @@
+# Puerta de las partidas online de SAN PALMERAS: nginx (/videojuegos/palmerales/ws) conecta aquí y
+# systemd arranca el proxy y, detrás, el servidor de partidas. Enlazado desde /etc/systemd/system/.
+[Unit]
+Description=SAN PALMERAS - puerta de las partidas online (arranque bajo demanda)
+
+[Socket]
+ListenStream=127.0.0.1:8790
+
+[Install]
+WantedBy=sockets.target

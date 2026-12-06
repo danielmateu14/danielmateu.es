@@ -1,0 +1,20 @@
+# Proxy bajo demanda de las partidas online de SAN PALMERAS: pasa 127.0.0.1:8790 -> 8791 y se cierra
+# tras 20 min sin conexiones; entonces se para también san-palmeras-salas. Enlazado desde /etc/systemd/system/.
+[Unit]
+Description=SAN PALMERAS - proxy bajo demanda de las partidas online
+Requires=san-palmeras-salas.service san-palmeras-salas-proxy.socket
+After=san-palmeras-salas.service san-palmeras-salas-proxy.socket
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --exit-idle-time=20min 127.0.0.1:8791
+User=san-palmeras
+Group=san-palmeras
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX

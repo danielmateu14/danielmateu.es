@@ -1,0 +1,39 @@
+# Partidas online de SAN PALMERAS (06/12/2026): Node + ws, código en /var/www/videojuegos/palmerales/salas/codigo
+# (lo instala publicar-salas). Bajo demanda: lo arranca la primera conexión a 127.0.0.1:8790
+# (san-palmeras-salas-proxy.socket) y se para 20 min después de la última; al pararse guarda las partidas.
+# Enlazado desde /etc/systemd/system/.
+[Unit]
+Description=SAN PALMERAS - partidas online (Node + ws en 127.0.0.1:8791)
+After=network.target
+StopWhenUnneeded=yes
+
+[Service]
+User=san-palmeras
+Group=san-palmeras
+WorkingDirectory=/var/www/videojuegos/palmerales/salas/codigo
+Environment=PORT=8791 HOST=127.0.0.1 DATA=/var/lib/san-palmeras/salas NODE_ENV=production NODE_OPTIONS=--max-old-space-size=128
+ExecStart=/usr/bin/node /var/www/videojuegos/palmerales/salas/codigo/salas.mjs
+ExecStartPost=/bin/sh -c 'for i in $(seq 100); do curl -fs -o /dev/null --max-time 1 http://127.0.0.1:8791/salud && exit 0; sleep 0.1; done; exit 1'
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+# El servidor va justo de RAM y aquí viven apps reales: techo de memoria y de CPU.
+MemoryMax=200M
+CPUQuota=50%
+TasksMax=32
+LimitNOFILE=4096
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/var/lib/san-palmeras/salas
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077

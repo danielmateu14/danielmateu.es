@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # publicar-salas: instala o actualiza el servidor de partidas online de SAN PALMERAS (06/12/2026).
 #
-# Node + ws, servicio systemd san-palmeras-salas, escucha solo en 127.0.0.1:8790; nginx le pasa
-# wss://danielmateu.es/videojuegos/palmerales/ws (snippet videojuegos.conf). Datos en
-# /var/lib/san-palmeras/salas (no se tocan nunca al publicar).
+# Node + ws, servicio systemd san-palmeras-salas en 127.0.0.1:8791, BAJO DEMANDA: lo arranca la primera
+# conexión a 127.0.0.1:8790 (san-palmeras-salas-proxy.socket) y se para 20 min después de la última.
+# nginx pasa wss://danielmateu.es/videojuegos/palmerales/ws a 8790 (snippet videojuegos.conf).
+# Datos en /var/lib/san-palmeras/salas (no se tocan nunca al publicar).
+# Unidades: deploy/videojuegos/san-palmeras-salas*.{service,socket}, enlazadas en /etc/systemd/system/.
 #   /var/www/videojuegos/palmerales/salas/codigo            versión en marcha
 #   /var/www/videojuegos/palmerales/salas/codigo.anterior   la de antes, para volver atrás
 #
@@ -21,10 +23,10 @@ BASE=/var/www/videojuegos/palmerales/salas
 SERVICIO=san-palmeras-salas
 SALUD=http://127.0.0.1:8790/salud
 
-uso() { sed -n '10,13p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+uso() { sed -n '12,15p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 fallo() { echo "ERROR: $*" >&2; exit 1; }
 
-hay_servicio() { systemctl cat "$SERVICIO" >/dev/null 2>&1; }
+hay_servicio() { systemctl is-enabled --quiet "$SERVICIO-proxy.socket" 2>/dev/null; }
 
 sano() {
     for _ in $(seq 1 20); do
@@ -35,7 +37,9 @@ sano() {
 }
 
 reiniciar_y_comprobar() {
-    systemctl restart "$SERVICIO"
+    # Si está en marcha se reinicia (guarda las partidas al pararse y los jugadores se reconectan solos);
+    # si está parado no hace falta: la comprobación de /salud pasa por 8790 y lo arranca con el código nuevo.
+    systemctl try-restart "$SERVICIO"
     if sano; then
         echo "En marcha: $(curl -fsS --max-time 2 "$SALUD" | head -c 200)"
         return 0
@@ -54,7 +58,7 @@ intercambiar() {   # codigo <-> codigo.anterior
 [ $# -ge 1 ] || uso
 case $1 in
     --estado)
-        systemctl is-active "$SERVICIO" || true
+        echo "puerta (8790): $(systemctl is-active "$SERVICIO-proxy.socket")   servidor: $(systemctl is-active "$SERVICIO") (se para solo 20 min después de la última conexión)"
         curl -fsS --max-time 2 "$SALUD" 2>/dev/null && echo || echo "/salud no responde"
         ;;
     --anterior)
