@@ -93,7 +93,8 @@ case $accion in
         # tal cual (gzip_static) sin comprimir en cada visita.
         find "$tmp" -type f -size +1k \( -iname '*.js' -o -iname '*.mjs' -o -iname '*.css' -o -iname '*.html' \
             -o -iname '*.json' -o -iname '*.txt' -o -iname '*.svg' -o -iname '*.glb' -o -iname '*.gltf' \
-            -o -iname '*.bin' -o -iname '*.wasm' -o -iname '*.obj' -o -iname '*.ktx2' \) -print0 |
+            -o -iname '*.bin' -o -iname '*.wasm' -o -iname '*.obj' -o -iname '*.ktx2' -o -iname '*.hdr' \
+            -o -iname '*.wav' \) -print0 |
             while IFS= read -r -d '' f; do
                 gzip -9 -n -k -f -- "$f"
                 # Si comprimido no gana al menos un 5 %, no merece la pena.
