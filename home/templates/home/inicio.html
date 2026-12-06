@@ -5,7 +5,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'home/css/inicio.css' %}">
-<link rel="stylesheet" href="{% static 'videojuegos/css/videojuegos.css' %}">
+{% if videojuegos_destacados %}<link rel="stylesheet" href="{% static 'videojuegos/css/videojuegos.css' %}">{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -305,8 +305,8 @@
       </div>
 </section>
 
-<!-- Videojuegos (05/12/2026): juegos web que se juegan en el navegador.
-     Solo sale si hay alguno publicado (admin > Videojuegos). -->
+{% comment %}Videojuegos (05/12/2026): juegos web que se juegan en el navegador.
+Solo sale si hay alguno publicado (admin > Videojuegos); si no, no queda ni rastro en el HTML.{% endcomment %}
 {% if videojuegos_destacados %}
 <section id="videojuegos" class="proyectos-section videojuegos-section">
     <div class="container">
