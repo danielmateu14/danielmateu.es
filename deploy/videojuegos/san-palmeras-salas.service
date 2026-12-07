@@ -11,6 +11,8 @@ StopWhenUnneeded=yes
 User=san-palmeras
 Group=san-palmeras
 WorkingDirectory=/var/www/videojuegos/palmerales/salas/codigo
+# Correo de las cuentas (remitente y clave): solo root, fuera del repositorio. Se pone con clave-correo-juego.
+EnvironmentFile=-/etc/san-palmeras-salas/correo.env
 Environment=PORT=8791 HOST=127.0.0.1 DATA=/var/lib/san-palmeras/salas NODE_ENV=production NODE_OPTIONS=--max-old-space-size=128
 ExecStart=/usr/bin/node /var/www/videojuegos/palmerales/salas/codigo/salas.mjs
 ExecStartPost=/bin/sh -c 'for i in $(seq 100); do curl -fs -o /dev/null --max-time 1 http://127.0.0.1:8791/salud && exit 0; sleep 0.1; done; exit 1'
