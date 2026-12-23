@@ -41,9 +41,16 @@ body {
     color: var(--text-color);
     background-color: var(--bg-color);
     padding-top: var(--navbar-height);
-    /* Evita el scroll horizontal en móvil sin romper position:sticky.
-       'clip' (a diferencia de 'hidden') no crea un contenedor de scroll,
-       así el efecto pinned de proyectos sigue funcionando en desktop. */
+    overflow-x: clip;
+}
+
+/* La página nunca se mueve de lado. Lo que recorta es main: el overflow de body se
+   lo queda la ventana, y en el móvil la ventana se ensancha igual si algo se sale
+   (tarjetas giradas esperando a aparecer). 'clip' no crea un contenedor de scroll,
+   así que no estropea las animaciones ligadas al scroll. */
+html { overflow-x: hidden; }
+main {
+    overflow-x: hidden;   /* navegadores sin 'clip' */
     overflow-x: clip;
 }
 
@@ -55,7 +62,7 @@ body {
 }
 input, textarea, select, [contenteditable] { caret-color: auto; }
 nav, footer, h1, h2, h3, h4, h5, h6, .btn, .badge, .card-title, .card-img-top,
-.hero-section, .banda, .project-image, .contact-item {
+.hero-section, .project-image, .contact-item {
     -webkit-user-select: none;
     user-select: none;
 }

@@ -1173,9 +1173,6 @@
 .timeline-content.aparece { transform-origin: left center; transition-duration: 0.6s, 0.9s; }
 .timeline-content.por-ver { transform: perspective(1200px) translateX(70px) rotateY(-24deg); }
 
-/* Mientras esperan de lado no deben ensanchar la página */
-#sobre-mi { overflow-x: clip; }
-
 .contact-item.aparece { transition-duration: 0.5s, 0.8s, 0.3s; }
 .contact-item.por-ver { transform: translateY(70px) scale(0.85); }
 .col-md-4:nth-child(2) > .contact-item.por-ver { transform: translateY(120px) scale(0.85); }
