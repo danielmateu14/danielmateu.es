@@ -8,7 +8,7 @@ class ProyectoListView(ListView):
     model = Proyecto
     template_name = 'proyecto_list.html'
     context_object_name = 'proyectos'
-    paginate_by = 6
+    paginate_by = 12
 
     def get_queryset(self):
         return Proyecto.objects.all().order_by('orden', '-fecha_creacion')
