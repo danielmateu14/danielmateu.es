@@ -13,11 +13,11 @@ Group=demos
 WorkingDirectory=/var/www/danielmateu.es
 EnvironmentFile=/var/www/danielmateu.es/.env
 
-# Los flags de la CLI ganan a gunicorn_config.py (que esta tuneado para
+# Los flags de la CLI ganan a deploy/gunicorn_config.py (que esta tuneado para
 # Railway: 1 worker y $PORT). Aqui gunicorn solo escucha en local, Nginx
 # hace de puerta de entrada, y 3 workers para 2 vCPU / 4 GB.
 ExecStart=/var/www/danielmateu.es/venv/bin/gunicorn \
-    --config /var/www/danielmateu.es/gunicorn_config.py \
+    --config /var/www/danielmateu.es/deploy/gunicorn_config.py \
     --bind 127.0.0.1:8000 \
     --workers 2 \
     --threads 2 \

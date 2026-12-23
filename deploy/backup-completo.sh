@@ -44,7 +44,7 @@ NOMBRE="portfolio-completo-${STAMP}"
 FINAL="${DEST}/${NOMBRE}.tar.gz"
 PARCIAL="${DEST}/.${NOMBRE}.tar.gz.parcial"   # solo se renombra si todo sale bien
 DISCO_PC='D:\backups_portfolio'
-SSH_HOST="Portfolio"   # alias de ~/.ssh/config en el PC (ver DEPLOY-HETZNER.md)
+SSH_HOST="Portfolio"   # alias de ~/.ssh/config en el PC (ver docs/DEPLOY-HETZNER.md)
 
 # Datos de las apps fuera de /var/www (rutas DB_PATH, MEDIA_ROOT... de los .env)
 DATOS_APPS=(autopadel constata control conchigestion escucha holgura inspeqr marketing marketing-dev paladium papeleria ready4padel restaurante restaurantes scriptlab-javi senda shawarma tiendas)

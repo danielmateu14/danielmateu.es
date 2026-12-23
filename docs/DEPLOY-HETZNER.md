@@ -186,6 +186,6 @@ ssh Portfolio 'bash /var/www/danielmateu.es/deploy/update.sh'
 
 ## Que quedo obsoleto
 
-`DEPLOY.md` (Oracle Cloud) y `Procfile` + `start.sh` + `railway.json` (Railway)
+En `docs/antiguo/`: `DEPLOY-ORACLE.md` (Oracle Cloud) y `Procfile` + `start.sh` + `railway.json` (Railway)
 describen despliegues que ya no usas. Los scripts de `deploy/` ahora asumen
 Hetzner: `root`, `/var/www/danielmateu.es`, gunicorn como `www-data`.
