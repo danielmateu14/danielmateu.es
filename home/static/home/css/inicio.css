@@ -20,11 +20,44 @@
     z-index: 0;
 }
 
-.hero-3d-bg spline-viewer {
-    width: 100%;
+/* El robot mide siempre en proporción al ALTO de su caja (así lo encuadra Spline).
+   El lienzo se queda en el ancho del robot con los brazos abiertos en vez de todo
+   el hero: muchos menos píxeles que dibujar y se ve igual. */
+.robot {
+    position: absolute;
+    top: 0;
+    left: 50%;
     height: 100%;
-    display: block;
+    width: 100%;
+    transform: translateX(-50%);
+    pointer-events: none;
 }
+
+.robot-imagen,
+.robot-lienzo {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    transform: translateX(-50%);
+    transition: opacity 0.6s ease;
+}
+
+.robot-imagen {
+    width: auto;
+    max-width: none;
+}
+
+/* Spline toma el tamaño del PADRE del lienzo: por eso va en su propia caja */
+.robot-lienzo {
+    aspect-ratio: 11 / 10;
+    max-width: 100%;
+    opacity: 0;
+}
+.robot-lienzo canvas { display: block; width: 100%; height: 100%; }
+
+.robot-vivo .robot-lienzo { opacity: 1; }
+.robot-vivo .robot-imagen { opacity: 0; }
 
 /* Todo el contenido del hero deja PASAR el ratón a la escena 3D, así el robot sigue
    el cursor de forma continua (sobre el texto y la foto) sin pegar saltos.
@@ -52,52 +85,6 @@
     pointer-events: none;
 }
 
-/* Partículas animadas de fondo */
-.hero-particles {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.particle {
-    position: absolute;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 50%;
-    animation: float-particle 20s linear infinite;
-}
-
-.particle:nth-child(1) { width: 4px; height: 4px; left: 10%; animation-delay: 0s; }
-.particle:nth-child(2) { width: 6px; height: 6px; left: 20%; animation-delay: 2s; }
-.particle:nth-child(3) { width: 3px; height: 3px; left: 30%; animation-delay: 4s; }
-.particle:nth-child(4) { width: 5px; height: 5px; left: 40%; animation-delay: 6s; }
-.particle:nth-child(5) { width: 4px; height: 4px; left: 50%; animation-delay: 8s; }
-.particle:nth-child(6) { width: 7px; height: 7px; left: 60%; animation-delay: 10s; }
-.particle:nth-child(7) { width: 3px; height: 3px; left: 70%; animation-delay: 12s; }
-.particle:nth-child(8) { width: 5px; height: 5px; left: 80%; animation-delay: 14s; }
-.particle:nth-child(9) { width: 4px; height: 4px; left: 90%; animation-delay: 16s; }
-
-@keyframes float-particle {
-    0% {
-        transform: translateY(100vh) rotate(0deg);
-        opacity: 0;
-    }
-    10% {
-        opacity: 1;
-    }
-    90% {
-        opacity: 1;
-    }
-    100% {
-        transform: translateY(-100px) rotate(360deg);
-        opacity: 0;
-    }
-}
-
 .hero-section .container {
     position: relative;
     z-index: 2;
@@ -108,7 +95,7 @@
     font-weight: 700;
     margin-bottom: 1rem;
     line-height: 1.2;
-    animation: slideInFromLeft 1s ease-out;
+    animation: slideInFromLeft .5s ease-out both;
 }
 
 .hero-subtitle {
@@ -116,7 +103,7 @@
     font-weight: 300;
     margin-bottom: 1.5rem;
     color: rgba(255, 255, 255, 0.9);
-    animation: slideInFromLeft 1s ease-out 0.2s both;
+    animation: slideInFromLeft .5s ease-out .06s both;
 }
 
 .hero-description {
@@ -124,7 +111,7 @@
     margin-bottom: 2rem;
     color: rgba(255, 255, 255, 0.8);
     line-height: 1.6;
-    animation: slideInFromLeft 1s ease-out 0.4s both;
+    animation: slideInFromLeft .5s ease-out .12s both;
 }
 
 .hero-technologies {
@@ -132,20 +119,18 @@
     flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 2.5rem;
-    animation: slideInFromLeft 1s ease-out 0.6s both;
+    animation: slideInFromLeft .5s ease-out .18s both;
 }
 
 .tech-badge {
     background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.3);
     color: white;
     padding: 8px 16px;
     border-radius: 25px;
     font-size: 0.9rem;
     font-weight: 500;
-    transition: all 0.3s ease;
-    animation: bounceIn 0.6s ease-out;
+    transition: background-color 0.3s ease, transform 0.3s ease;
 }
 
 .tech-badge:hover {
@@ -157,7 +142,7 @@
     display: flex;
     gap: 15px;
     flex-wrap: wrap;
-    animation: slideInFromLeft 1s ease-out 0.8s both;
+    animation: slideInFromLeft .5s ease-out .24s both;
 }
 
 /* Botones con efectos */
@@ -239,7 +224,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    animation: slideInFromRight 1s ease-out 0.5s both;
+    animation: slideInFromRight .5s ease-out .1s both;
     /* La foto no captura el ratón: el robot del fondo sigue mirando el cursor
        aunque pase por encima de la imagen. */
     pointer-events: none;
@@ -281,7 +266,7 @@
 
 .hero-section .hero-image .image-container img {
     object-fit: cover;
-    image-rendering: auto; 
+    object-position: center top;
     transform: none;      
     -webkit-transform: none;
     backface-visibility: visible;
@@ -303,19 +288,10 @@
     }
 }
 
-@keyframes pulse {
-    0%, 100% {
-        box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
-    }
-    50% {
-        box-shadow: 0 0 40px rgba(255, 255, 255, 0.5);
-    }
-}
-
 @keyframes slideInFromLeft {
     0% {
         opacity: 0;
-        transform: translateX(-50px);
+        transform: translateX(-24px);
     }
     100% {
         opacity: 1;
@@ -326,29 +302,11 @@
 @keyframes slideInFromRight {
     0% {
         opacity: 0;
-        transform: translateX(50px);
+        transform: translateX(24px);
     }
     100% {
         opacity: 1;
         transform: translateX(0);
-    }
-}
-
-@keyframes bounceIn {
-    0% {
-        opacity: 0;
-        transform: scale(0.3);
-    }
-    50% {
-        opacity: 1;
-        transform: scale(1.05);
-    }
-    70% {
-        transform: scale(0.9);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1);
     }
 }
 
@@ -438,6 +396,7 @@
 }
 
 .timeline-content {
+    position: relative;
     padding-left: 1rem;
 }
 
@@ -495,7 +454,6 @@
 .contact-item {
     border-radius: 15px;
     background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.12);
     transition: all 0.3s ease;
     overflow: hidden;
@@ -1103,10 +1061,13 @@
     .hero-3d-bg {
         /* Antes estaba al 55%: se perdia entre el overlay y el fondo negro. */
         opacity: 0.9;
-        /* Se encoge desde arriba, no desde el centro: asi al reducirla el
-           robot no se va hacia el medio de la pantalla. */
-        transform-origin: top center;
-        transform: translateY(calc(var(--robot-subida) * -1)) scale(var(--robot-escala));
+    }
+
+    /* Mismo encuadre que antes, pero reduciendo la caja en vez de escalar: antes
+       se dibujaba el hero entero a la resolución del móvil y luego se encogía. */
+    .robot {
+        top: calc(var(--robot-subida) * -1);
+        height: calc(100% * var(--robot-escala));
     }
 
     /* La franja del robot queda casi limpia y el oscurecido entra justo donde
@@ -1132,4 +1093,127 @@
 }
 .proyectos-section .proy-outro {
     margin-top: 1rem;
+}
+
+/* ============================================================
+   Efectos de scroll (23/12/2026)
+   Solo mueven transform y opacity, que resuelve la tarjeta gráfica. Los ligados
+   a la posición del scroll usan animaciones CSS nativas: no hay JS por
+   fotograma. Donde el navegador no las tiene, la página se ve normal.
+   Las tarjetas de «Mis Proyectos» siguen estáticas a propósito (07/11/2026).
+   ============================================================ */
+
+/* Aparición de bloques: inicio.js pone .por-ver a lo que está bajo la pantalla */
+.aparece {
+    transition: opacity 0.5s ease-out, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.aparece.por-ver {
+    opacity: 0;
+    transform: translateY(26px);
+}
+.timeline-content.por-ver { transform: translateX(28px); }
+
+.section-title.aparece::after {
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s;
+}
+.section-title.aparece.por-ver::after { transform: translateX(-50%) scaleX(0); }
+
+.contact-item.aparece {
+    transition: opacity 0.5s ease-out, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.3s ease;
+}
+.col-md-4:nth-child(2) > .contact-item.por-ver { transform: translateY(46px); }
+.col-md-4:nth-child(3) > .contact-item.por-ver { transform: translateY(66px); }
+
+/* Puntos de la línea de experiencia */
+.timeline-content::before {
+    content: '';
+    position: absolute;
+    top: 1.6rem;
+    left: -35px;   /* centrado en la línea: 30px de sangría + mitad del punto - 1px */
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 0 4px var(--surface-color);
+}
+
+.progreso-scroll { display: none; }
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        /* Barra fina de avance bajo el menú */
+        .progreso-scroll {
+            display: block;
+            position: fixed;
+            top: var(--navbar-height);
+            left: 0;
+            right: 0;
+            height: 2px;
+            z-index: 1029;
+            background: var(--gradient-primary);
+            transform-origin: left center;
+            animation: progreso linear both;
+            animation-timeline: scroll(root);
+            pointer-events: none;
+        }
+
+        /* El robot se queda atrás y se apaga al bajar */
+        .robot {
+            animation: robot-atras linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 90vh;
+        }
+
+        /* Texto y foto se despiden cuando el hero ya está saliendo */
+        .hero-section { view-timeline: --hero block; }
+        .hero-section .container > .row {
+            animation: hero-sale linear both;
+            animation-timeline: --hero;
+            animation-range: exit 45% exit 100%;
+        }
+
+        /* La línea de experiencia se dibuja a medida que se lee */
+        .timeline { view-timeline: --experiencia block; }
+        .timeline::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-color);
+        }
+        .timeline::before {
+            z-index: 1;
+            transform-origin: center top;
+            animation: linea-baja linear both;
+            animation-timeline: --experiencia;
+            animation-range: cover 20% cover 70%;
+        }
+        .timeline-content::before {
+            z-index: 2;
+            animation: punto linear both;
+            animation-timeline: view();
+            animation-range: entry 60% cover 40%;
+        }
+    }
+}
+
+@keyframes progreso { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes robot-atras {
+    from { transform: translate(-50%, 0); opacity: 1; }
+    to { transform: translate(-50%, 16vh); opacity: 0.25; }
+}
+@keyframes hero-sale { to { transform: translateY(-40px); opacity: 0.2; } }
+@keyframes linea-baja { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes punto { from { transform: scale(0.3); } to { transform: scale(1); } }
+
+@media (max-width: 768px) {
+    .timeline::after { left: 10px; }
+    .timeline-content::before { left: -15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-title, .hero-subtitle, .hero-description, .hero-technologies,
+    .hero-buttons, .hero-image, .scroll-indicator a { animation: none; }
 }

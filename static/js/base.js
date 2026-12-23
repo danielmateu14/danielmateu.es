@@ -30,21 +30,16 @@ document.addEventListener('DOMContentLoaded', function() {
     const navbarToggler = document.querySelector('.navbar-toggler');
     const navbarCollapse = document.querySelector('.navbar-collapse');
 
-    // Navbar scroll effect con transparencia
-    window.addEventListener('scroll', function() {
-        if (window.scrollY > 50) {
-            navbar.classList.add('navbar-scrolled');
-            navbar.classList.remove('navbar-top');
-        } else {
-            navbar.classList.remove('navbar-scrolled');
-            navbar.classList.add('navbar-top');
-        }
-    });
-    
-    // Inicializar navbar en la parte superior
-    if (window.scrollY <= 50) {
-        navbar.classList.add('navbar-top');
+    // Navbar según el scroll. Solo toca las clases cuando cambia de estado.
+    let bajado = null;
+    function pintarNavbar() {
+        const ahora = window.scrollY > 50;
+        if (ahora === bajado) return;
+        bajado = ahora;
+        navbar.classList.toggle('navbar-scrolled', ahora);
+        navbar.classList.toggle('navbar-top', !ahora);
     }
+    pintarNavbar();
     
     // Control del estado del menú móvil
     if (navbarToggler && navbarCollapse) {
@@ -144,39 +139,47 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Destacar enlace activo del navbar según la sección visible
+    // Destacar enlace activo del navbar según la sección visible. Las posiciones
+    // se miden al cargar y cuando cambia el alto de la página, no en cada scroll.
+    const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+    const secciones = Array.from(document.querySelectorAll('section[id]'));
+    let medidas = [];
+    let altoPagina = 0;
+    let activa = null;
+
+    function medirSecciones() {
+        medidas = secciones.map(s => ({ id: s.id, top: s.offsetTop - 120, alto: s.offsetHeight }));
+        altoPagina = document.body.offsetHeight;
+        updateActiveNavLink();
+    }
+
     function updateActiveNavLink() {
-        const sections = document.querySelectorAll('section[id]');
-        const navLinks = document.querySelectorAll('.nav-link');
-        
+        const y = window.scrollY;
         let current = '';
-        
-        // Verificar si estamos cerca del final de la página
-        const isNearBottom = (window.innerHeight + window.scrollY) >= document.body.offsetHeight - 200;
-        
-        if (isNearBottom) {
+        if (window.innerHeight + y >= altoPagina - 200) {
             current = 'contacto';
         } else {
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop - 120;
-                const sectionHeight = section.offsetHeight;
-                
-                if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
-                    current = section.getAttribute('id');
-                }
-            });
+            medidas.forEach(m => { if (y >= m.top && y < m.top + m.alto) current = m.id; });
         }
-        
-        navLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === '#' + current) {
-                link.classList.add('active');
-            }
-        });
+        if (current === activa) return;
+        activa = current;
+        navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + current));
     }
-    
-    // Ejecutar al hacer scroll
-    window.addEventListener('scroll', updateActiveNavLink);
+
+    medirSecciones();
+    if ('ResizeObserver' in window) new ResizeObserver(medirSecciones).observe(document.body);
+    else window.addEventListener('resize', medirSecciones);
+
+    let pendiente = false;
+    window.addEventListener('scroll', function() {
+        if (pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(function() {
+            pendiente = false;
+            pintarNavbar();
+            updateActiveNavLink();
+        });
+    }, { passive: true });
     
     // Funciones auxiliares disponibles globalmente
     window.DanielPortfolio = {
