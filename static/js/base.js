@@ -3,7 +3,7 @@
 //
 // Por defecto el navegador usa history.scrollRestoration = 'auto' y, al volver
 // a la web, te devuelve a la posicion de tu visita anterior. En movil eso
-// dejaba la home a la altura de la foto de perfil, con el robot fuera de
+// dejaba la home a la altura de la foto de perfil, con la cabecera fuera de
 // pantalla.
 //
 // Solo se fuerza al entrar o recargar. Si vienes con el boton "atras" se

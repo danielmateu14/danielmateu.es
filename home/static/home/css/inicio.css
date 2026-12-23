@@ -10,56 +10,20 @@
     align-items: center;
 }
 
-/* Escena 3D de fondo */
-.hero-3d-bg {
+/* Barritas de fondo (barras.js) */
+.hero-barras {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 0;
-}
-
-/* El robot mide siempre en proporción al ALTO de su caja (así lo encuadra Spline).
-   El lienzo se queda en el ancho del robot con los brazos abiertos en vez de todo
-   el hero: muchos menos píxeles que dibujar y se ve igual. */
-.robot {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    height: 100%;
+    inset: 0;
     width: 100%;
-    transform: translateX(-50%);
+    height: 100%;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
     pointer-events: none;
 }
+.hero-barras.lista { opacity: 1; }
 
-.robot-imagen,
-.robot canvas {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: none;
-}
-
-.robot-imagen {
-    top: 0;
-    height: 100%;
-    width: auto;
-}
-
-/* Tapa la parte de la imagen que se mueve (del 12 % al 84 % del alto) */
-.robot canvas {
-    top: 12%;
-    height: 72%;
-    aspect-ratio: 90 / 72;
-    opacity: 0;
-    transition: opacity 0.4s ease;
-}
-.robot-vivo canvas { opacity: 1; }
-
-/* Todo el contenido del hero deja PASAR el ratón a la escena 3D, así el robot sigue
-   el cursor de forma continua (sobre el texto y la foto) sin pegar saltos.
-   Solo los enlaces/botones vuelven a capturar el ratón para poder hacer clic. */
+/* El contenido deja pasar el ratón; solo los enlaces y botones lo capturan. */
 .hero-section .container {
     pointer-events: none;
 }
@@ -69,7 +33,7 @@
     pointer-events: auto;
 }
 
-/* Overlay: oscuro a la izquierda (legibilidad del texto), transparente a la derecha (se ve el 3D) */
+/* Overlay: oscuro a la izquierda (legibilidad del texto), transparente a la derecha (se ven las barritas) */
 .hero-overlay {
     position: absolute;
     top: 0;
@@ -77,7 +41,7 @@
     right: 0;
     bottom: 0;
     background:
-        linear-gradient(90deg, rgba(10, 10, 10, 0.95) 0%, rgba(10, 10, 10, 0.75) 35%, rgba(10, 10, 10, 0.2) 65%, rgba(10, 10, 10, 0) 100%),
+        linear-gradient(90deg, rgba(10, 10, 10, 0.72) 0%, rgba(10, 10, 10, 0.6) 40%, rgba(10, 10, 10, 0.1) 65%, rgba(10, 10, 10, 0) 100%),
         linear-gradient(0deg, rgba(10, 10, 10, 0.6) 0%, rgba(10, 10, 10, 0) 40%);
     z-index: 1;
     pointer-events: none;
@@ -223,8 +187,6 @@
     justify-content: center;
     align-items: center;
     animation: slideInFromRight .5s ease-out .1s both;
-    /* La foto no captura el ratón: el robot del fondo sigue mirando el cursor
-       aunque pase por encima de la imagen. */
     pointer-events: none;
 }
 
@@ -1023,30 +985,12 @@
     }
 }
 
-/* Hero 3D - ajustes responsive */
-/* ============================================================
-   MÓVIL: el robot manda arriba.
-   El robot ocupa la franja superior y el contenido (foto + texto)
-   arranca por debajo, para que se le vea la cabeza entera.
-
-   Tres mandos, independientes entre si:
-     --robot-escala   cuanto se encoge la escena (1 = tamano original)
-     --robot-subida   cuanto se sube, para comerse el hueco negro que la
-                      escena deja por encima del robot
-     --robot-espacio  donde empieza la foto de perfil
-
-   Nada de esto aplica en escritorio.
-   ============================================================ */
+/* Portada en móvil y tableta: el contenido empieza arriba, con la foto primero */
 @media (max-width: 991.98px) {
     .hero-section {
-        --robot-escala: 0.62;
-        --robot-subida: 7vh;
-        --robot-espacio: 24vh;
-
-        /* sin esto el contenido se centra vertical y vuelve a taparlo */
         align-items: flex-start;
         justify-content: flex-start;
-        padding-top: var(--robot-espacio);
+        padding-top: 3rem;
         padding-bottom: 3rem;
         min-height: 100vh;
     }
@@ -1056,27 +1000,21 @@
         justify-content: flex-start;
     }
 
-    .hero-3d-bg {
-        /* Antes estaba al 55%: se perdia entre el overlay y el fondo negro. */
-        opacity: 0.9;
-    }
+    .hero-image { margin-bottom: 1.5rem; }
 
-    /* Mismo encuadre que antes, pero reduciendo la caja en vez de escalar: antes
-       se dibujaba el hero entero a la resolución del móvil y luego se encogía. */
-    .robot {
-        top: calc(var(--robot-subida) * -1);
-        height: calc(100% * var(--robot-escala));
-    }
-
-    /* La franja del robot queda casi limpia y el oscurecido entra justo donde
-       empieza el texto, que es lo unico que necesita contraste. */
+    /* Limpio alrededor de la foto y oscuro donde está el texto */
     .hero-overlay {
         background: linear-gradient(180deg,
-            rgba(10, 10, 10, 0.10) 0%,
-            rgba(10, 10, 10, 0.25) calc(var(--robot-espacio) * 0.6),
-            rgba(10, 10, 10, 0.85) calc(var(--robot-espacio) + 5rem),
-            rgba(10, 10, 10, 0.95) 100%);
+            rgba(10, 10, 10, 0) 0%,
+            rgba(10, 10, 10, 0) 15rem,
+            rgba(10, 10, 10, 0.7) 21rem,
+            rgba(10, 10, 10, 0.7) 100%);
     }
+}
+
+/* En escritorio la foto va algo más alta que el texto */
+@media (min-width: 992px) {
+    .image-container { top: -6vh; }
 }
 
 /* ============================================================
@@ -1155,13 +1093,6 @@
             pointer-events: none;
         }
 
-        /* El robot se queda atrás y se apaga al bajar */
-        .robot {
-            animation: robot-atras linear both;
-            animation-timeline: scroll(root);
-            animation-range: 0 90vh;
-        }
-
         /* Texto y foto se despiden cuando el hero ya está saliendo */
         .hero-section { view-timeline: --hero block; }
         .hero-section .container > .row {
@@ -1198,10 +1129,6 @@
 }
 
 @keyframes progreso { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes robot-atras {
-    from { transform: translate(-50%, 0); opacity: 1; }
-    to { transform: translate(-50%, 16vh); opacity: 0.25; }
-}
 @keyframes hero-sale { to { transform: translateY(-40px); opacity: 0.2; } }
 @keyframes linea-baja { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes punto { from { transform: scale(0.3); } to { transform: scale(1); } }
@@ -1217,25 +1144,6 @@
 }
 
 /* ---------- Segunda ronda (23/12/2026): efectos que se noten ---------- */
-
-/* Banda de tecnologías a todo lo ancho */
-.banda {
-    position: relative;
-    overflow: hidden;
-    padding: 2.2rem 0;
-    background: #0a0a0a;
-    border-block: 1px solid var(--border-color);
-    line-height: 1.15;
-    font-size: clamp(2.4rem, 7vw, 6rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-}
-.banda-linea { display: flex; width: max-content; color: var(--text-color); will-change: transform; }
-.banda-linea span { white-space: pre; }
-.banda-linea[data-banda="1"] { transform: translate3d(-33.33%, 0, 0); }
-/* Relleno del color del fondo por encima del trazo: sin líneas cruzadas por dentro */
-.banda-hueca { color: #0a0a0a; -webkit-text-stroke: 3px var(--accent-color); paint-order: stroke fill; }
 
 /* «Mi historia» se enciende palabra a palabra mientras se lee */
 .palabra { opacity: 0.18; transition: opacity 0.25s linear; }
@@ -1264,6 +1172,9 @@
 /* Experiencia: entran girando desde un lado */
 .timeline-content.aparece { transform-origin: left center; transition-duration: 0.6s, 0.9s; }
 .timeline-content.por-ver { transform: perspective(1200px) translateX(70px) rotateY(-24deg); }
+
+/* Mientras esperan de lado no deben ensanchar la página */
+#sobre-mi { overflow-x: clip; }
 
 .contact-item.aparece { transition-duration: 0.5s, 0.8s, 0.3s; }
 .contact-item.por-ver { transform: translateY(70px) scale(0.85); }

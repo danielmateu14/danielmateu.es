@@ -1,7 +1,7 @@
-// Portada (23/12/2026). Los efectos ligados al scroll (robot, hero, línea de
+// Portada (23/12/2026). Los efectos ligados al scroll (hero, línea de
 // experiencia, barra de progreso) son CSS puro en inicio.css; aquí solo queda el
 // nombre que se escribe y la aparición de los bloques al llegar a ellos.
-// El robot 3D va aparte, en robot.js.
+// El fondo de barritas va aparte, en barras.js.
 document.addEventListener('DOMContentLoaded', function () {
     const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (sinMovimiento) return;
@@ -65,9 +65,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }));
         });
     });
-    const bandas = Array.from(document.querySelectorAll('[data-banda]')).map((el) => ({ el, sentido: Number(el.dataset.banda) }));
-    const caja = document.querySelector('.banda');
-    let bandaTop = 0, bandaAlto = 0, vh = 0, textoTop = 0, textoAlto = 1, encendidas = 0;
+    let vh = 0, textoTop = 0, textoAlto = 1, encendidas = 0;
 
     // Las posiciones se miden una vez y al cambiar el alto de la página; al
     // deslizar solo se escribe, una vez por fotograma.
@@ -78,18 +76,10 @@ document.addEventListener('DOMContentLoaded', function () {
             textoTop = parrafos[0].getBoundingClientRect().top + y;
             textoAlto = parrafos[parrafos.length - 1].getBoundingClientRect().bottom + y - textoTop;
         }
-        if (caja) { const r = caja.getBoundingClientRect(); bandaTop = r.top + y; bandaAlto = r.height; }
         pintar();
     }
     function pintar() {
         const y = window.scrollY;
-        if (caja && y + vh > bandaTop && y < bandaTop + bandaAlto) {
-            const avance = (y + vh - bandaTop) / (vh + bandaAlto);   // 0 al asomar, 1 al salir
-            bandas.forEach(({ el, sentido }) => {
-                const x = sentido < 0 ? -avance * 30 : -33.33 + avance * 30;
-                el.style.transform = `translate3d(${x.toFixed(2)}%, 0, 0)`;
-            });
-        }
         // Todo el texto es una sola secuencia: la luz va a la altura del 72 % de la pantalla.
         const t = (y + vh * 0.72 - textoTop) / textoAlto;
         const n = Math.round(Math.min(1, Math.max(0, t)) * palabras.length);

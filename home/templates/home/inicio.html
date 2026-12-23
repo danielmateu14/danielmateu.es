@@ -13,17 +13,8 @@
 
 <!-- Hero Section -->
 <section id="inicio" class="hero-section">
-    <!-- Robot: imagen fija al instante; robot.js la anima con imágenes ya renderizadas (sin WebGL) -->
-    <div class="hero-3d-bg">
-        <div class="robot"
-            data-pc="{% static 'imagenes/robot/pc-0.webp' %} {% static 'imagenes/robot/pc-1.webp' %} {% static 'imagenes/robot/pc-2.webp' %} {% static 'imagenes/robot/pc-3.webp' %} {% static 'imagenes/robot/pc-4.webp' %}"
-            data-movil="{% static 'imagenes/robot/movil-0.webp' %} {% static 'imagenes/robot/movil-1.webp' %} {% static 'imagenes/robot/movil-2.webp' %} {% static 'imagenes/robot/movil-3.webp' %} {% static 'imagenes/robot/movil-4.webp' %}">
-            <img class="robot-imagen" src="{% static 'imagenes/robot-1000.webp' %}"
-                srcset="{% static 'imagenes/robot-600.webp' %} 540w, {% static 'imagenes/robot-1000.webp' %} 900w"
-                sizes="90vh" width="900" height="1000" alt="" fetchpriority="high">
-            <canvas aria-hidden="true"></canvas>
-        </div>
-    </div>
+    <!-- Fondo de barritas rojas y negras que reaccionan al ratón y al dedo (barras.js) -->
+    <canvas class="hero-barras" aria-hidden="true"></canvas>
 
     <!-- Capa de oscurecimiento para legibilidad -->
     <div class="hero-overlay"></div>
@@ -84,12 +75,6 @@
         </a>
     </div>
 </section>
-
-<!-- Banda de tecnologías: se mueve con el scroll (inicio.js) -->
-<div class="banda" aria-hidden="true">
-    <div class="banda-linea" data-banda="-1"><span>Python · Django · PostgreSQL · APIs · Automatización · </span><span>Python · Django · PostgreSQL · APIs · Automatización · </span><span>Python · Django · PostgreSQL · APIs · Automatización · </span></div>
-    <div class="banda-linea banda-hueca" data-banda="1"><span>Software a medida · RPA · IA · Django REST · JavaScript · </span><span>Software a medida · RPA · IA · Django REST · JavaScript · </span><span>Software a medida · RPA · IA · Django REST · JavaScript · </span></div>
-</div>
 
 <!-- Sobre mí y Experiencia Section -->
 <section id="sobre-mi" class="section-padding bg-light">
@@ -432,5 +417,5 @@ Solo sale si hay alguno publicado (admin > Videojuegos); si no, no queda ni rast
 
 {% block extra_js %}
 <script src="{% static 'home/js/inicio.js' %}"></script>
-<script src="{% static 'home/js/robot.js' %}"></script>
+<script src="{% static 'home/js/barras.js' %}"></script>
 {% endblock %}
