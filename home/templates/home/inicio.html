@@ -13,15 +13,15 @@
 
 <!-- Hero Section -->
 <section id="inicio" class="hero-section">
-    <!-- Robot: imagen fija al instante; robot.js la cambia por el 3D cuando la página está tranquila -->
+    <!-- Robot: imagen fija al instante; robot.js la anima con imágenes ya renderizadas (sin WebGL) -->
     <div class="hero-3d-bg">
         <div class="robot"
-            data-motor="{% static 'vendor/spline-1.9.48/runtime.js' %}"
-            data-escena="{% static 'vendor/spline-1.9.48/robot.splinecode' %}">
+            data-pc="{% static 'imagenes/robot/pc-0.webp' %} {% static 'imagenes/robot/pc-1.webp' %} {% static 'imagenes/robot/pc-2.webp' %} {% static 'imagenes/robot/pc-3.webp' %} {% static 'imagenes/robot/pc-4.webp' %}"
+            data-movil="{% static 'imagenes/robot/movil-0.webp' %} {% static 'imagenes/robot/movil-1.webp' %} {% static 'imagenes/robot/movil-2.webp' %} {% static 'imagenes/robot/movil-3.webp' %} {% static 'imagenes/robot/movil-4.webp' %}">
             <img class="robot-imagen" src="{% static 'imagenes/robot-1000.webp' %}"
                 srcset="{% static 'imagenes/robot-600.webp' %} 540w, {% static 'imagenes/robot-1000.webp' %} 900w"
                 sizes="90vh" width="900" height="1000" alt="" fetchpriority="high">
-            <div class="robot-lienzo"><canvas aria-hidden="true"></canvas></div>
+            <canvas aria-hidden="true"></canvas>
         </div>
     </div>
 
@@ -85,6 +85,12 @@
     </div>
 </section>
 
+<!-- Banda de tecnologías: se mueve con el scroll (inicio.js) -->
+<div class="banda" aria-hidden="true">
+    <div class="banda-linea" data-banda="-1"><span>Python · Django · PostgreSQL · APIs · Automatización · </span><span>Python · Django · PostgreSQL · APIs · Automatización · </span><span>Python · Django · PostgreSQL · APIs · Automatización · </span></div>
+    <div class="banda-linea banda-hueca" data-banda="1"><span>Software a medida · RPA · IA · Django REST · JavaScript · </span><span>Software a medida · RPA · IA · Django REST · JavaScript · </span><span>Software a medida · RPA · IA · Django REST · JavaScript · </span></div>
+</div>
+
 <!-- Sobre mí y Experiencia Section -->
 <section id="sobre-mi" class="section-padding bg-light">
     <div class="container">
@@ -97,15 +103,15 @@
         <!-- Información personal y foto -->
         <div class="row align-items-center mb-5">
             <div class="col-lg-12 mb-4 mb-lg-0">
-                <div class="about-content aparece">
+                <div class="about-content">
                     <h3 class="mb-4 text-center">Mi historia</h3>
-                    <p class="lead mb-4">
+                    <p class="lead mb-4" data-ilumina>
                         Soy Daniel Mateu, desarrollador <strong>full stack</strong> especializado en
                         <strong>Python</strong> y <strong>Django / Django REST Framework</strong>, centrado en
                         construir software de gestión a medida que digitaliza y automatiza los procesos internos
                         de las empresas.
                     </p>
-                    <p class="mb-4">
+                    <p class="mb-4" data-ilumina>
                         Mi día a día va más allá de "montar una web": diseño y desarrollo plataformas que conectan
                         sistemas que antes funcionaban aislados mediante <strong>integración de APIs</strong> de
                         terceros (e-commerce, ERP y contabilidad, logística, telefonía, email y SMS, calendarios…),
@@ -114,7 +120,7 @@
                         Trabajo en un entorno internacional: cerca del <strong>90% de los proyectos son para
                         empresas francesas</strong>.
                     </p>
-                    <p class="mb-4">
+                    <p class="mb-4" data-ilumina>
                         Mi stack habitual es <strong>Python</strong>, <strong>Django</strong>,
                         <strong>Django REST Framework</strong>, <strong>PostgreSQL</strong> y
                         <strong>JavaScript</strong>, con despliegue en producción (Hetzner, Railway, Render). Uso a
@@ -228,7 +234,7 @@
       <div class="container">
         <div class="row">
             <div class="col-lg-8 mx-auto text-center proy-header">
-                <h2 class="section-title">Mis Proyectos</h2>
+                <h2 class="section-title aparece">Mis Proyectos</h2>
                 <p class="section-subtitle">
                     Algunos de los proyectos en los que he trabajado
                 </p>
@@ -237,7 +243,7 @@
         <div class="row proy-grid">
             {% for proyecto in proyectos_destacados %}
             <div class="col-lg-4 mb-4">
-                <div class="project-card card h-100">
+                <div class="project-card card h-100 aparece aparece-3d">
                     <div class="project-image">
                         {% if proyecto.imagen %}
                             <img src="{{ proyecto.imagen.url }}" alt="{{ proyecto.titulo }}" class="img-fluid" loading="lazy" decoding="async">
@@ -330,7 +336,7 @@ Solo sale si hay alguno publicado (admin > Videojuegos); si no, no queda ni rast
         <div class="row proy-grid justify-content-center">
             {% for juego in videojuegos_destacados %}
             <div class="col-lg-4 mb-4">
-                <div class="project-card card h-100">
+                <div class="project-card card h-100 aparece aparece-3d">
                     <div class="project-image">
                         {% if juego.imagen %}
                             <img src="{{ juego.imagen.url }}" alt="{{ juego.titulo }}" class="img-fluid" loading="lazy">

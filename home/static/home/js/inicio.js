@@ -26,6 +26,86 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 70);
     }
 
+    // Títulos de sección: cada letra en su caja para que suban una a una.
+    document.querySelectorAll('.section-title.aparece').forEach((titulo) => {
+        const texto = titulo.textContent.trim();
+        titulo.setAttribute('aria-label', texto);
+        let i = 0;
+        titulo.replaceChildren(...texto.split(/(\s+)/).map((trozo) => {
+            if (!trozo.trim()) return document.createTextNode(' ');
+            const palabra = document.createElement('span');
+            palabra.style.whiteSpace = 'nowrap';
+            palabra.setAttribute('aria-hidden', 'true');
+            Array.from(trozo).forEach((l) => {
+                const letra = document.createElement('span');
+                letra.className = 'letra';
+                letra.style.setProperty('--i', i++);
+                letra.textContent = l;
+                palabra.append(letra);
+            });
+            return palabra;
+        }));
+    });
+
+    // Texto que se enciende al leerlo: cada palabra en un <span>, respetando negritas.
+    const parrafos = Array.from(document.querySelectorAll('[data-ilumina]'));
+    const palabras = [];
+    parrafos.forEach((p) => {
+        const nodos = [];
+        const recorrer = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        while (recorrer.nextNode()) nodos.push(recorrer.currentNode);
+        nodos.forEach((nodo) => {
+            nodo.replaceWith(...nodo.textContent.split(/(\s+)/).filter(Boolean).map((t) => {
+                if (!t.trim()) return document.createTextNode(' ');
+                const s = document.createElement('span');
+                s.className = 'palabra';
+                s.textContent = t;
+                palabras.push(s);
+                return s;
+            }));
+        });
+    });
+    const bandas = Array.from(document.querySelectorAll('[data-banda]')).map((el) => ({ el, sentido: Number(el.dataset.banda) }));
+    const caja = document.querySelector('.banda');
+    let bandaTop = 0, bandaAlto = 0, vh = 0, textoTop = 0, textoAlto = 1, encendidas = 0;
+
+    // Las posiciones se miden una vez y al cambiar el alto de la página; al
+    // deslizar solo se escribe, una vez por fotograma.
+    function medir() {
+        const y = window.scrollY;
+        vh = window.innerHeight;
+        if (parrafos.length) {
+            textoTop = parrafos[0].getBoundingClientRect().top + y;
+            textoAlto = parrafos[parrafos.length - 1].getBoundingClientRect().bottom + y - textoTop;
+        }
+        if (caja) { const r = caja.getBoundingClientRect(); bandaTop = r.top + y; bandaAlto = r.height; }
+        pintar();
+    }
+    function pintar() {
+        const y = window.scrollY;
+        if (caja && y + vh > bandaTop && y < bandaTop + bandaAlto) {
+            const avance = (y + vh - bandaTop) / (vh + bandaAlto);   // 0 al asomar, 1 al salir
+            bandas.forEach(({ el, sentido }) => {
+                const x = sentido < 0 ? -avance * 30 : -33.33 + avance * 30;
+                el.style.transform = `translate3d(${x.toFixed(2)}%, 0, 0)`;
+            });
+        }
+        // Todo el texto es una sola secuencia: la luz va a la altura del 72 % de la pantalla.
+        const t = (y + vh * 0.72 - textoTop) / textoAlto;
+        const n = Math.round(Math.min(1, Math.max(0, t)) * palabras.length);
+        for (; encendidas < n; encendidas++) palabras[encendidas].classList.add('encendida');
+        for (; encendidas > n; encendidas--) palabras[encendidas - 1].classList.remove('encendida');
+    }
+    let pedido = false;
+    window.addEventListener('scroll', () => {
+        if (pedido) return;
+        pedido = true;
+        requestAnimationFrame(() => { pedido = false; pintar(); });
+    }, { passive: true });
+    medir();
+    if ('ResizeObserver' in window) new ResizeObserver(medir).observe(document.body);
+    else window.addEventListener('resize', medir);
+
     // Aparición al hacer scroll. Solo se esconde lo que está por debajo de la
     // pantalla: lo que ya se ve al entrar nunca parpadea ni espera a este JS.
     if (!('IntersectionObserver' in window)) return;

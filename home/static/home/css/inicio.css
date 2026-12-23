@@ -34,30 +34,28 @@
 }
 
 .robot-imagen,
-.robot-lienzo {
+.robot canvas {
     position: absolute;
-    top: 0;
     left: 50%;
-    height: 100%;
     transform: translateX(-50%);
-    transition: opacity 0.6s ease;
-}
-
-.robot-imagen {
-    width: auto;
     max-width: none;
 }
 
-/* Spline toma el tamaño del PADRE del lienzo: por eso va en su propia caja */
-.robot-lienzo {
-    aspect-ratio: 11 / 10;
-    max-width: 100%;
-    opacity: 0;
+.robot-imagen {
+    top: 0;
+    height: 100%;
+    width: auto;
 }
-.robot-lienzo canvas { display: block; width: 100%; height: 100%; }
 
-.robot-vivo .robot-lienzo { opacity: 1; }
-.robot-vivo .robot-imagen { opacity: 0; }
+/* Tapa la parte de la imagen que se mueve (del 12 % al 84 % del alto) */
+.robot canvas {
+    top: 12%;
+    height: 72%;
+    aspect-ratio: 90 / 72;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+.robot-vivo canvas { opacity: 1; }
 
 /* Todo el contenido del hero deja PASAR el ratón a la escena 3D, así el robot sigue
    el cursor de forma continua (sobre el texto y la foto) sin pegar saltos.
@@ -1100,7 +1098,7 @@
    Solo mueven transform y opacity, que resuelve la tarjeta gráfica. Los ligados
    a la posición del scroll usan animaciones CSS nativas: no hay JS por
    fotograma. Donde el navegador no las tiene, la página se ve normal.
-   Las tarjetas de «Mis Proyectos» siguen estáticas a propósito (07/11/2026).
+   Las tarjetas de «Mis Proyectos» entran una vez, sin anclar el scroll y sin hover.
    ============================================================ */
 
 /* Aparición de bloques: inicio.js pone .por-ver a lo que está bajo la pantalla */
@@ -1216,4 +1214,62 @@
 @media (prefers-reduced-motion: reduce) {
     .hero-title, .hero-subtitle, .hero-description, .hero-technologies,
     .hero-buttons, .hero-image, .scroll-indicator a { animation: none; }
+}
+
+/* ---------- Segunda ronda (23/12/2026): efectos que se noten ---------- */
+
+/* Banda de tecnologías a todo lo ancho */
+.banda {
+    position: relative;
+    overflow: hidden;
+    padding: 2.2rem 0;
+    background: #0a0a0a;
+    border-block: 1px solid var(--border-color);
+    line-height: 1.15;
+    font-size: clamp(2.4rem, 7vw, 6rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+.banda-linea { display: flex; width: max-content; color: var(--text-color); will-change: transform; }
+.banda-linea span { white-space: pre; }
+.banda-linea[data-banda="1"] { transform: translate3d(-33.33%, 0, 0); }
+/* Relleno del color del fondo por encima del trazo: sin líneas cruzadas por dentro */
+.banda-hueca { color: #0a0a0a; -webkit-text-stroke: 3px var(--accent-color); paint-order: stroke fill; }
+
+/* «Mi historia» se enciende palabra a palabra mientras se lee */
+.palabra { opacity: 0.18; transition: opacity 0.25s linear; }
+.palabra.encendida { opacity: 1; }
+
+/* Títulos: las letras suben una a una */
+.letra {
+    display: inline-block;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease-out;
+    transition-delay: calc(var(--i) * 28ms);
+}
+.section-title.aparece.por-ver { opacity: 1; transform: none; }
+.por-ver .letra { transform: translateY(0.9em) rotate(8deg); opacity: 0; }
+
+/* Las tarjetas se levantan del suelo; escalonadas por columna */
+.aparece-3d {
+    transform-origin: center bottom;
+    transition: opacity 0.6s ease-out, transform 0.9s cubic-bezier(0.16, 0.9, 0.25, 1);
+}
+.aparece-3d.por-ver { opacity: 0; transform: perspective(1100px) translateY(110px) rotateX(-38deg) scale(0.9); }
+@media (min-width: 992px) {
+    .col-lg-4:nth-child(3n+2) > .aparece-3d { transition-delay: 0.12s; }
+    .col-lg-4:nth-child(3n) > .aparece-3d { transition-delay: 0.24s; }
+}
+
+/* Experiencia: entran girando desde un lado */
+.timeline-content.aparece { transform-origin: left center; transition-duration: 0.6s, 0.9s; }
+.timeline-content.por-ver { transform: perspective(1200px) translateX(70px) rotateY(-24deg); }
+
+.contact-item.aparece { transition-duration: 0.5s, 0.8s, 0.3s; }
+.contact-item.por-ver { transform: translateY(70px) scale(0.85); }
+.col-md-4:nth-child(2) > .contact-item.por-ver { transform: translateY(120px) scale(0.85); }
+.col-md-4:nth-child(3) > .contact-item.por-ver { transform: translateY(170px) scale(0.85); }
+
+@media (prefers-reduced-motion: reduce) {
+    .palabra { opacity: 1; }
 }

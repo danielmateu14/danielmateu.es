@@ -47,6 +47,19 @@ body {
     overflow-x: clip;
 }
 
+/* Sin barra de escribir donde no se escribe: con la «navegación con cursor» del
+   navegador (F7), al pinchar en cualquier sitio salía un cursor de texto parpadeando. */
+body {
+    cursor: default;
+    caret-color: transparent;
+}
+input, textarea, select, [contenteditable] { caret-color: auto; }
+nav, footer, h1, h2, h3, h4, h5, h6, .btn, .badge, .card-title, .card-img-top,
+.hero-section, .banda, .project-image, .contact-item {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
 /* ===== Overrides tema oscuro para clases de Bootstrap ===== */
 .bg-light {
     background-color: var(--surface-color) !important;

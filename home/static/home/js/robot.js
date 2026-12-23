@@ -1,210 +1,164 @@
 // ============================================================
-// Robot 3D del hero (Spline), cargado sin molestar (23/12/2026).
+// Robot del hero, SIN motor 3D en el navegador (23/12/2026).
 //
-// Al entrar se ve una imagen fija del propio robot. El motor 3D (2 MB de JS +
-// 1,3 MB de escena) espera a que la página esté cargada y quieta, y cuando ya
-// ha dibujado su primer fotograma sustituye a la imagen con un fundido.
-//
-// - El lienzo solo mide lo que ocupa el robot y su resolución tiene tope.
-// - Se para fuera de pantalla, con la pestaña oculta y (táctil) al deslizar.
-// - Si va lento baja la resolución; si aun así no llega, se queda la imagen.
-// - Si la página se cayó arrancando el 3D, en esa sesión no se vuelve a intentar.
+// El motor de Spline bloqueaba la página al compilar la escena. Ahora el robot es
+// el mismo modelo ya renderizado mirando en 85 direcciones (17 × 5): aquí solo se
+// elige y se funde la imagen que toca. Las imágenes se decodifican fuera del hilo
+// principal y, si el robot está quieto, no se ejecuta nada.
+// Las láminas se generan con deploy/robot/ (ver LEEME.md).
 // ============================================================
 (function () {
-    const hero = document.querySelector('.hero-section');
     const robot = document.querySelector('.robot');
     const canvas = robot && robot.querySelector('canvas');
-    if (!hero || !canvas || !('IntersectionObserver' in window)) return;
+    if (!canvas || !window.createImageBitmap || !window.fetch) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (navigator.connection && navigator.connection.saveData) return;
 
-    const CLAVE = 'robot-3d';   // 'arrancando' | 'no'
-    const memoria = {
-        leer() { try { return sessionStorage.getItem(CLAVE); } catch (e) { return null; } },
-        poner(v) { try { v ? sessionStorage.setItem(CLAVE, v) : sessionStorage.removeItem(CLAVE); } catch (e) { /* modo privado */ } },
-    };
-    const tactil = window.matchMedia('(pointer: coarse)').matches;
+    const movil = window.innerWidth < 768;
+    const laminas = robot.dataset[movil ? 'movil' : 'pc'].split(' ');
+    // En vertical nunca se mira tan de lado: menos columnas, menos memoria.
+    const COLS = movil ? 11 : 17;
+    const FILAS = 5;
+    const POR_FILA = movil ? 4 : 6;           // casillas por línea en cada lámina
+    const PASO = 7.2 * Math.PI / 180;         // ángulo entre columnas
+    const ALTURAS = [-0.05, 0.2, 0.42, 0.7, 1]; // altura mirada en cada fila (0 = arriba)
+    const CENTRO = { c: (COLS - 1) / 2, f: 2 };
 
-    function dispositivoApto() {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-        const red = navigator.connection;
-        if (red && (red.saveData || /2g|3g/.test(red.effectiveType || ''))) return false;
-        if (navigator.deviceMemory && navigator.deviceMemory < 4) return false;
-        if (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) return false;
-        // Quedó en 'arrancando': la vez anterior la página se cayó a medias.
-        if (memoria.leer()) { memoria.poner('no'); return false; }
-        // Sin tarjeta gráfica de verdad, el 3D iría a tirones.
-        const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-        if (!gl) return false;
-        const info = gl.getExtension('WEBGL_debug_renderer_info');
-        const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
-        const soltar = gl.getExtension('WEBGL_lose_context');
-        if (soltar) soltar.loseContext();
-        return !/swiftshader|llvmpipe|software|basic render/i.test(gpu);
-    }
+    const ctx = canvas.getContext('2d');
+    const casillas = Array.from({ length: FILAS }, () => null);
+    const pos = { c: CENTRO.c, f: CENTRO.f };
+    const meta = { c: CENTRO.c, f: CENTRO.f };
+    let visible = true;
+    let activo = false;
+    let corriendo = false;
+    let antes = 0;
+    let ultimoPuntero = -1e9;
 
-    let app = null;
-    let listo = false;
-    let heroVisible = true;
-    let deslizando = false;
-    let ultimoGesto = 0;
-    let finScroll = 0;
+    const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
-    const fotograma = () => new Promise(requestAnimationFrame);
-    const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
-
-    function actualizar() {
-        if (!app || !listo) return;
-        const correr = heroVisible && !deslizando && !document.hidden;
-        if (correr && app.isStopped) {
-            app._lastTime = 0;   // que no dé un salto por el rato parado
-            app.play();
-        } else if (!correr && !app.isStopped) {
-            app.stop();
+    // La fila cargada más cercana (mientras llegan las demás).
+    function fila(f) {
+        for (let d = 0; d < FILAS; d++) {
+            if (casillas[f - d]) return casillas[f - d];
+            if (casillas[f + d]) return casillas[f + d];
         }
+        return null;
     }
 
-    function rendirse() {
-        robot.classList.remove('robot-vivo');   // vuelve la imagen fija
-        memoria.poner('no');
-        listo = false;
-        const vieja = app;
-        app = null;
-        if (vieja) {
-            vieja.stop();
-            setTimeout(() => { try { vieja.dispose(); } catch (e) { /* ya no pinta */ } }, 700);
-        }
+    function dibujar() {
+        const c0 = Math.floor(pos.c), f0 = Math.floor(pos.f);
+        const dc = pos.c - c0, df = pos.f - f0;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalCompositeOperation = 'lighter';
+        [[f0, c0, (1 - df) * (1 - dc)], [f0, c0 + 1, (1 - df) * dc],
+         [f0 + 1, c0, df * (1 - dc)], [f0 + 1, c0 + 1, df * dc]].forEach(([f, c, peso]) => {
+            if (peso < 0.004) return;
+            const img = fila(Math.min(f, FILAS - 1))[Math.min(c, COLS - 1)];
+            ctx.globalAlpha = peso;
+            ctx.drawImage(img, 0, 0);
+        });
     }
 
-    new IntersectionObserver((entradas) => {
-        heroVisible = entradas[entradas.length - 1].isIntersecting;
-        actualizar();
-    }).observe(robot);
-
-    document.addEventListener('visibilitychange', actualizar);
-
-    window.addEventListener('scroll', () => {
-        ultimoGesto = performance.now();
-        if (!tactil || !app) return;
-        if (!deslizando) { deslizando = true; actualizar(); }
-        clearTimeout(finScroll);
-        finScroll = setTimeout(() => { deslizando = false; actualizar(); }, 160);
-    }, { passive: true });
-
-    // El robot mira al ratón o al dedo en todo el hero. El lienzo no captura el
-    // puntero: se le reenvía, como mucho una vez por fotograma. Siempre como
-    // pointermove sin botón: un pointerdown metería a Spline en modo arrastre.
-    let puntero = null;
-    function mirar() {
-        const e = puntero;
-        puntero = null;
-        if (!e || !app || app.isStopped) return;
-        canvas.dispatchEvent(new PointerEvent('pointermove', {
-            clientX: e.clientX, clientY: e.clientY,
-            pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary,
-            buttons: 0, bubbles: false, cancelable: false,
-        }));
+    function fotograma(ahora) {
+        const dt = limitar(ahora - antes, 0, 50);   // el primer fotograma puede venir con hora anterior
+        antes = ahora;
+        const k = 1 - Math.exp(-dt / 130);
+        pos.c += (meta.c - pos.c) * k;
+        pos.f += (meta.f - pos.f) * k;
+        const quieto = Math.abs(meta.c - pos.c) < 0.01 && Math.abs(meta.f - pos.f) < 0.01;
+        if (quieto) { pos.c = meta.c; pos.f = meta.f; }
+        dibujar();
+        corriendo = !quieto && visible;
+        if (corriendo) requestAnimationFrame(fotograma);
     }
+
+    function mover() {
+        if (corriendo || !activo || !visible) return;
+        corriendo = true;
+        antes = performance.now();
+        requestAnimationFrame(fotograma);
+    }
+
+    // Se redondea al fotograma más cercano: en reposo siempre hay una imagen
+    // limpia; la mezcla de varias solo existe durante el movimiento.
+    function mirarA(col, fil) {
+        meta.c = Math.round(limitar(col, 0, COLS - 1));
+        meta.f = Math.round(limitar(fil, 0, FILAS - 1));
+        mover();
+    }
+
+    function mirarPunto(x, y) {
+        const r = robot.getBoundingClientRect();
+        const u = (x - (r.left + r.width / 2)) / r.height;
+        const v = (y - r.top) / r.height;
+        let f = 0;
+        while (f < FILAS - 2 && v > ALTURAS[f + 1]) f++;
+        f += limitar((v - ALTURAS[f]) / (ALTURAS[f + 1] - ALTURAS[f]), 0, 1);
+        mirarA(CENTRO.c + Math.atan(u / 0.42) / PASO, f);
+    }
+
     ['pointermove', 'pointerdown'].forEach((tipo) => {
-        hero.addEventListener(tipo, (e) => {
-            if (!puntero) requestAnimationFrame(mirar);
-            puntero = e;
+        window.addEventListener(tipo, (e) => {
+            ultimoPuntero = performance.now();
+            if (activo && visible) mirarPunto(e.clientX, e.clientY);
         }, { passive: true });
     });
 
-    // Tiempo típico por fotograma (como mucho 1,5 s midiendo); null si por medio
-    // se paró, que no es comparable.
-    async function medir(n) {
-        const tiempos = [];
-        let antes = await fotograma();
-        const tope = antes + 1500;
-        while (tiempos.length < n && (antes < tope || tiempos.length < 3)) {
-            const ahora = await fotograma();
-            if (!app || app.isStopped) return null;
-            tiempos.push(ahora - antes);
-            antes = ahora;
-        }
-        tiempos.sort((a, b) => a - b);
-        return tiempos[Math.floor(tiempos.length / 2)];
+    // Al deslizar, baja la mirada hacia lo que viene.
+    window.addEventListener('scroll', () => {
+        if (!activo || !visible || performance.now() - ultimoPuntero < 700) return;
+        const avance = limitar(window.scrollY / (window.innerHeight * 0.6), 0, 1);
+        mirarA(meta.c, CENTRO.f + avance * 2);
+    }, { passive: true });
+
+    // Si nadie toca nada, de vez en cuando echa un vistazo.
+    setInterval(() => {
+        if (!activo || !visible || document.hidden || window.scrollY > 40) return;
+        if (performance.now() - ultimoPuntero < 6000) return;
+        const alCentro = Math.random() < 0.4;
+        mirarA(alCentro ? CENTRO.c : CENTRO.c + (Math.random() * 2 - 1) * 4, alCentro ? 2 : 1 + Math.random() * 2.4);
+    }, 3200);
+
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver((e) => {
+            visible = e[e.length - 1].isIntersecting;
+            if (visible) mover();
+        }).observe(robot);
     }
 
-    async function vigilar() {
-        let bajadas = 0;
-        for (let i = 0; i < 6 && app; i++) {
-            await pausa(700);
-            const ms = await medir(40);
-            if (!app) return;
-            if (ms === null || ms < 30) continue;
-            if (bajadas++ >= 1) { rendirse(); return; }
-            app._renderer.setPixelRatio(0.75);
-            app._resize(true);
-            app.requestRender();
-        }
+    async function cargarFila(f) {
+        const blob = await fetch(laminas[f]).then((r) => {
+            if (!r.ok) throw new Error('lámina ' + r.status);
+            return r.blob();
+        });
+        const lamina = await createImageBitmap(blob);
+        const w = lamina.width / POR_FILA;
+        const h = lamina.height / Math.ceil(COLS / POR_FILA);
+        const lista = await Promise.all(Array.from({ length: COLS }, (_, c) =>
+            createImageBitmap(lamina, (c % POR_FILA) * w, Math.floor(c / POR_FILA) * h, w, h)));
+        lamina.close();
+        casillas[f] = lista;
+        return { w, h };
     }
 
-    // La escena empieza con un zoom de ~1,5 s que acaba justo en la postura de la
-    // imagen fija. Se deja pasar oculto y así el cambio no se nota. Solo cuenta el
-    // tiempo en marcha: si se desliza por medio, el robot está parado.
-    async function entradaTerminada() {
-        let corrido = 0;
-        let real = 0;
-        let antes = await fotograma();
-        while (app && corrido < 2000) {
-            const ahora = await fotograma();
-            if (app && !app.isStopped) {
-                corrido += Math.min(ahora - antes, 100);
-                real += ahora - antes;
-                if (real > 5000) rendirse();   // no da para moverlo: mejor la imagen
-            }
-            antes = ahora;
-        }
-    }
-
-    // Espera a que nadie esté deslizando y el navegador esté desocupado.
-    async function momentoTranquilo() {
-        while (!heroVisible || document.hidden || performance.now() - ultimoGesto < 400) await pausa(200);
-        await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 100)));
-    }
-
-    async function arrancar() {
-        await pausa(900);   // que terminen las entradas del texto y la foto
-        await momentoTranquilo();
-        if (!dispositivoApto()) return;
-
+    async function cargar() {
         try {
-            // Primero se descarga todo; hasta aquí no se bloquea nada.
-            const [modulo, escena] = await Promise.all([
-                import(robot.dataset.motor),
-                fetch(robot.dataset.escena).then((r) => {
-                    if (!r.ok) throw new Error('escena ' + r.status);
-                    return r.arrayBuffer();
-                }),
-            ]);
-            await momentoTranquilo();
-
-            memoria.poner('arrancando');
-            canvas.__dpr = Math.min(window.devicePixelRatio || 1, tactil ? 1.5 : 1.25);
-            canvas.addEventListener('webglcontextlost', () => { if (app) rendirse(); });
-            app = new modulo.Application(canvas);
-            await app.start(escena);
-            await fotograma();
-            await fotograma();   // el primero compila los materiales: que no se vea
-            await fotograma();
-            if (!app) return;
-            listo = true;
-            actualizar();
-            await entradaTerminada();
-            if (!app) return;
+            const { w, h } = await cargarFila(2);   // la mirada al frente, primero
+            canvas.width = w;
+            canvas.height = h;
+            dibujar();
             robot.classList.add('robot-vivo');
-            setTimeout(() => { if (app) memoria.poner(null); }, 4000);
-            vigilar();
+            activo = true;
+            for (const f of [3, 1, 4, 0]) await cargarFila(f);
         } catch (e) {
-            console.warn('Robot 3D no disponible, se queda la imagen:', e);
-            rendirse();
+            console.warn('Robot fijo:', e);         // se queda la imagen inicial
         }
     }
 
-    // Irse a otra página durante el arranque no es una caída.
-    window.addEventListener('pagehide', () => { if (memoria.leer() === 'arrancando') memoria.poner(null); });
-
-    if (document.readyState === 'complete') arrancar();
-    else window.addEventListener('load', arrancar, { once: true });
+    const luego = () => (window.requestIdleCallback ? requestIdleCallback(cargar, { timeout: 1200 }) : setTimeout(cargar, 200));
+    if (document.readyState === 'complete') luego();
+    else window.addEventListener('load', luego, { once: true });
 })();
