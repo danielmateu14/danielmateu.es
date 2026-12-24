@@ -348,7 +348,10 @@ Solo sale si hay alguno publicado (admin > Videojuegos); si no, no queda ni rast
                         </div>
                         {% endif %}
                         <div class="project-actions">
-                            <a href="{{ juego.enlace }}" target="_blank" rel="noopener" class="btn btn-primary">
+                            <a href="{{ juego.get_absolute_url }}" class="btn btn-primary">
+                                <i class="fas fa-info-circle me-1"></i>Ver Detalles
+                            </a>
+                            <a href="{{ juego.enlace }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">
                                 <i class="fas fa-play me-1"></i>Jugar
                             </a>
                         </div>
@@ -359,7 +362,7 @@ Solo sale si hay alguno publicado (admin > Videojuegos); si no, no queda ni rast
         </div>
         {% if total_videojuegos > 3 %}
         <div class="text-center proy-outro">
-            <a href="{% url 'videojuegos:lista' %}" class="btn btn-outline-primary">
+            <a href="{% url 'proyectos:lista_videojuegos' %}" class="btn btn-outline-primary">
                 <i class="fas fa-gamepad me-2"></i>Ver todos los videojuegos
             </a>
         </div>

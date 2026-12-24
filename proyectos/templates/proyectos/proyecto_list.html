@@ -1,10 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Mis Proyectos - Daniel Mateu{% endblock %}
+{% block title %}{% if pestana == 'videojuegos' %}Videojuegos web{% else %}Mis Proyectos{% endif %} - Daniel Mateu{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'proyectos/css/listado.css' %}">
+<link rel="stylesheet" href="{% static 'videojuegos/css/videojuegos.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -15,7 +16,7 @@
             <div class="col-lg-8 mx-auto text-center">
                 <h1 class="hero-title animate-on-scroll">Mis Proyectos</h1>
                 <p class="hero-subtitle animate-on-scroll">
-                    Una colección de proyectos desarrollados con Django, JavaScript y tecnologías modernas
+                    Plataformas de gestión para empresas y videojuegos que se juegan en el navegador
                 </p>
             </div>
         </div>
@@ -25,6 +26,26 @@
 <!-- Listado de Proyectos -->
 <section class="proyectos-grid section-padding">
     <div class="container">
+        {% if videojuegos %}
+        <nav class="pestanas" aria-label="Tipo de proyecto">
+            <a href="{% url 'proyectos:lista_proyectos' %}" data-panel="plataformas"
+               {% if pestana == 'plataformas' %}aria-current="page"{% endif %}>
+                <i class="fas fa-laptop-code" aria-hidden="true"></i>Plataformas web
+            </a>
+            <a href="{% url 'proyectos:lista_videojuegos' %}" data-panel="videojuegos"
+               {% if pestana == 'videojuegos' %}aria-current="page"{% endif %}>
+                <i class="fas fa-gamepad" aria-hidden="true"></i>Videojuegos web
+            </a>
+        </nav>
+
+        <div id="panel-videojuegos" {% if pestana != 'videojuegos' %}hidden{% endif %}>
+            {% for juego in videojuegos %}
+            {% include 'videojuegos/_tarjeta.html' %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div id="panel-plataformas" {% if pestana == 'videojuegos' %}hidden{% endif %}>
         <div class="row">
             {% for proyecto in proyectos %}
             <div class="col-lg-4 col-md-6 mb-4 proyecto-item animate-on-scroll"
@@ -90,10 +111,10 @@
                     <ul class="pagination custom-pagination">
                         {% if page_obj.has_previous %}
                         <li class="page-item">
-                            <a class="page-link" href="?page=1">&laquo; Primera</a>
+                            <a class="page-link" href="{% url 'proyectos:lista_proyectos' %}?page=1">&laquo; Primera</a>
                         </li>
                         <li class="page-item">
-                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                            <a class="page-link" href="{% url 'proyectos:lista_proyectos' %}?page={{ page_obj.previous_page_number }}">Anterior</a>
                         </li>
                         {% endif %}
 
@@ -104,17 +125,17 @@
                         </li>
                         {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %} <li
                             class="page-item">
-                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            <a class="page-link" href="{% url 'proyectos:lista_proyectos' %}?page={{ num }}">{{ num }}</a>
                             </li>
                             {% endif %}
                             {% endfor %}
 
                             {% if page_obj.has_next %}
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+                                <a class="page-link" href="{% url 'proyectos:lista_proyectos' %}?page={{ page_obj.next_page_number }}">Siguiente</a>
                             </li>
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Última &raquo;</a>
+                                <a class="page-link" href="{% url 'proyectos:lista_proyectos' %}?page={{ page_obj.paginator.num_pages }}">Última &raquo;</a>
                             </li>
                             {% endif %}
                     </ul>
@@ -122,6 +143,7 @@
             </div>
         </div>
         {% endif %}
+        </div>
     </div>
 </section>
 
@@ -155,4 +177,5 @@
 
 {% block extra_js %}
 <script src="{% static 'proyectos/js/proyectos.js' %}"></script>
+<script src="{% static 'proyectos/js/pestanas.js' %}"></script>
 {% endblock %}

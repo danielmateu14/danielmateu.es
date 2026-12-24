@@ -1,0 +1,19 @@
+<article class="juego-tarjeta">
+    <a class="juego-tarjeta-imagen" href="{{ juego.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+        {% if juego.imagen %}<img src="{{ juego.imagen.url }}" alt="" loading="lazy">{% else %}<i class="fas fa-gamepad"></i>{% endif %}
+    </a>
+    <div class="juego-tarjeta-texto">
+        <h2>{{ juego.titulo }}</h2>
+        <p>{{ juego.resumen }}</p>
+        {% include 'videojuegos/_ficha.html' %}
+        <div class="proyecto-tech">
+            {% for tecnologia in juego.tecnologias.all %}<span class="tech-badge">{{ tecnologia.nombre }}</span>{% endfor %}
+        </div>
+        <div class="juego-botones">
+            <a href="{{ juego.enlace }}" target="_blank" rel="noopener" class="juego-boton principal">
+                <i class="fas fa-play" aria-hidden="true"></i>Jugar
+            </a>
+            <a href="{{ juego.get_absolute_url }}" class="juego-boton">Ver detalles</a>
+        </div>
+    </div>
+</article>

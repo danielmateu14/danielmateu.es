@@ -1,16 +1,240 @@
-/* Sección «Videojuegos» (05/12/2026): tarjetas como las de proyectos,
-   con una línea de ficha (plataforma y aviso). Solo colores --text-*. */
+/* Videojuegos (05/12/2026; pestañas y ficha propia, 24/12/2026).
+   Tema oscuro: texto solo con --text-color / --text-muted. */
+
+/* ---------- Línea de plataforma y aviso ---------- */
 .juego-ficha {
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem 1rem;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
     color: var(--text-muted);
     margin-bottom: 1rem;
 }
-.juego-ficha .juego-aviso {
+.juego-ficha .juego-aviso { color: var(--text-color); }
+.juego-ficha i { color: #ef4444; }
+
+/* ---------- Pestañas de Proyectos ---------- */
+.pestanas {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 3rem;
+    padding: 0.35rem;
+    gap: 0.25rem;
+    background: #0a0a0a;
+    border: 1px solid #2a2a2a;
+    border-radius: 999px;
+}
+.pestanas a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+.pestanas a:hover { color: var(--text-color); }
+.pestanas a[aria-current] {
+    color: #fff;
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+}
+.pestanas a:focus-visible,
+.juego-boton:focus-visible,
+.capturas a:focus-visible,
+.juego-otros a:focus-visible,
+.juego-volver:focus-visible { outline: 2px solid #f87171; outline-offset: 3px; }
+
+/* ---------- Tarjeta grande del listado ---------- */
+.juego-tarjeta {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    background: #1c1c1c;
+    border: 1px solid #2a2a2a;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+.juego-tarjeta-imagen {
+    display: grid;
+    place-items: center;
+    min-height: 26rem;
+    position: relative;
+    background: #0a0a0a;
+    color: #ef4444;
+    font-size: 4rem;
+}
+.juego-tarjeta-imagen img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.juego-tarjeta-texto {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2.5rem;
+}
+.juego-tarjeta h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: 1rem;
+}
+.juego-tarjeta-texto > p:not(.juego-ficha) { color: var(--text-muted); line-height: 1.65; }
+
+.juego-botones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.juego-boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.7rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: var(--text-color);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+.juego-boton:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.juego-boton.principal { border-color: transparent; background: #dc2626; color: #fff; }
+.juego-boton.principal:hover { background: #b91c1c; }
+
+/* ---------- Página del juego ---------- */
+.juego-portada {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: min(44rem, 88vh);
+    padding: 8rem 0 4rem;
+    background:
+        linear-gradient(0deg, #0a0a0a 2%, rgba(10, 10, 10, 0.55) 45%, rgba(10, 10, 10, 0.25) 100%),
+        linear-gradient(90deg, rgba(10, 10, 10, 0.85) 0%, rgba(10, 10, 10, 0) 70%),
+        var(--portada, none) center / cover no-repeat #0a0a0a;
+}
+.juego-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+    color: var(--text-color);
+    text-decoration: none;
+    font-weight: 500;
+}
+.juego-volver:hover { color: #f87171; }
+.juego-portada h1 {
+    font-size: clamp(2.6rem, 7vw, 5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 1.25rem;
+}
+.juego-resumen {
+    max-width: 42rem;
+    font-size: 1.15rem;
+    line-height: 1.65;
     color: var(--text-color);
 }
-.juego-ficha i {
-    color: #ef4444;
+.juego-portada .juego-ficha { max-width: 42rem; color: var(--text-color); margin-bottom: 1.75rem; }
+
+.juego-cuerpo { background: #0a0a0a; padding: 3.5rem 0 5rem; }
+.juego-cuerpo h2 { font-size: 1.6rem; font-weight: 700; color: var(--text-color); margin-bottom: 1.25rem; }
+.juego-entrada { max-width: 46rem; margin-bottom: 4rem; }
+.juego-entrada p { color: var(--text-color); font-size: 1.15rem; line-height: 1.75; }
+
+.juego-videos { display: flex; flex-wrap: wrap; gap: 2.5rem; margin-bottom: 4.5rem; }
+.juego-videos section { width: 320px; max-width: 100%; }
+.juego-videos video { display: block; width: 100%; height: auto; border-radius: 14px; background: #0a0a0a; }
+
+.juego-galeria { margin-bottom: 4.5rem; scroll-margin-top: 6rem; }
+.capturas { display: grid; gap: 1.25rem; }
+.capturas + .capturas { margin-top: 1.25rem; }
+.capturas.apaisadas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.capturas.apaisadas figure:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.capturas.verticales { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.capturas figure { margin: 0; }
+.capturas a { display: block; border-radius: 14px; overflow: hidden; border: 1px solid #2a2a2a; }
+.capturas img { display: block; width: 100%; height: auto; }
+.capturas figcaption { margin-top: 0.6rem; font-size: 0.92rem; line-height: 1.45; color: var(--text-muted); }
+
+.juego-apartados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 4rem; margin-bottom: 4rem; }
+.juego-apartado { border-top: 1px solid #2a2a2a; padding-top: 1.75rem; }
+.juego-apartado p, .juego-apartado li { color: var(--text-muted); line-height: 1.7; }
+.juego-apartado ul { list-style: none; padding: 0; margin: 0; }
+.juego-apartado li { position: relative; padding-left: 1.4rem; margin-bottom: 0.7rem; }
+.juego-apartado li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #ef4444;
+}
+
+.juego-tecnica ul { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; padding: 0; margin: 0 0 4rem; }
+.juego-tecnica li {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid #3a3a3a;
+    color: var(--text-color);
+    font-size: 0.92rem;
+}
+
+.juego-otros a {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 15rem;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid #2a2a2a;
+    text-decoration: none;
+}
+.juego-otros a + a { margin-top: 1.25rem; }
+.juego-otros img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.juego-otros a::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10, 10, 10, 0.9), rgba(10, 10, 10, 0) 70%); }
+.juego-otros span { position: relative; z-index: 1; padding: 1.5rem 2rem; font-size: 1.6rem; font-weight: 700; color: #fff; }
+
+.juego-visor { max-width: 96vw; max-height: 96vh; padding: 0; border: 0; background: transparent; overflow: visible; }
+.juego-visor::backdrop { background: rgba(0, 0, 0, 0.9); }
+.juego-visor img { display: block; max-width: 94vw; max-height: 84vh; border-radius: 10px; }
+.juego-visor p { margin: 0.9rem 0 0; text-align: center; color: #ededed; }
+.juego-visor button {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #fff;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+@media (max-width: 991.98px) {
+    .juego-tarjeta { grid-template-columns: minmax(0, 1fr); }
+    .juego-tarjeta-imagen { min-height: 0; aspect-ratio: 16 / 9; }
+    .juego-apartados { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+}
+@media (max-width: 767.98px) {
+    .pestanas { width: 100%; margin-bottom: 2rem; }
+    .pestanas a { flex: 1; justify-content: center; padding: 0.75rem 0.4rem; font-size: 0.92rem; gap: 0.45rem; }
+    .juego-tarjeta-texto { padding: 1.5rem; }
+    .juego-tarjeta h2 { font-size: 1.6rem; }
+    .juego-portada { padding: 7rem 0 2.5rem; }
+    .juego-videos { flex-direction: column; align-items: center; }
+    .capturas.apaisadas { grid-template-columns: minmax(0, 1fr); }
+    .capturas.verticales { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .juego-botones .juego-boton { flex: 1; justify-content: center; white-space: nowrap; }
 }
