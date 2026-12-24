@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# publicar-duelo: publica y gestiona las versiones de DUELO DE MAGOS (24/12/2026).
+# publicar-duelo: publica y gestiona las versiones de LAST OF THE WIZARDS, antes DUELO DE MAGOS (24/12/2026).
 #
 # No es un juego estático: un proceso de Node (duelo-magos.service, 127.0.0.1:5290) sirve la web, la API y /ws.
 #   /var/www/videojuegos/duelo-magos/releases/<AAAA-MM-DD_HHMMSS>/   una carpeta por versión (con su node_modules)
@@ -28,7 +28,7 @@ USUARIO=duelo-magos
 DB=/var/lib/duelo-magos/duelo.db
 COPIAS=/var/backups/duelo-magos
 SALUD=http://127.0.0.1:5290/api/salud
-URL=https://danielmateu.es/videojuegos/duelo-magos/
+URL=https://danielmateu.es/videojuegos/last-of-the-wizards/
 CONSERVAR=3
 CONSERVAR_COPIAS=14
 

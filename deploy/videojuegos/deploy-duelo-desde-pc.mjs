@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Publica DUELO DE MAGOS en https://danielmateu.es/videojuegos/duelo-magos/ desde el PC.
+// Publica LAST OF THE WIZARDS en https://danielmateu.es/videojuegos/last-of-the-wizards/ desde el PC.
 //
 // Copia de /var/www/danielmateu.es/deploy/videojuegos/deploy-duelo-desde-pc.mjs (servidor del portfolio).
 // Va en la carpeta del juego como tools/deploy.mjs y se lanza con `npm run deploy`:
@@ -20,7 +20,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const URL_PUBLICA = 'https://danielmateu.es/videojuegos/duelo-magos/';
+const URL_PUBLICA = 'https://danielmateu.es/videojuegos/last-of-the-wizards/';
 const DEPENDENCIAS = ['ws', 'nodemailer'];
 const host = process.env.JUEGOS_HOST || 'Portfolio';
 const sinBuild = process.argv.includes('--sin-build');
