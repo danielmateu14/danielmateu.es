@@ -1,0 +1,9 @@
+[Unit]
+Description=DUELO DE MAGOS - copia diaria de la base (03:40 UTC)
+
+[Timer]
+OnCalendar=*-*-* 03:40:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

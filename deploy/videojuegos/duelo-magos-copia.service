@@ -1,0 +1,9 @@
+# Copia diaria de la base de DUELO DE MAGOS. La lanza duelo-magos-copia.timer.
+[Unit]
+Description=DUELO DE MAGOS - copia diaria de la base de datos
+ConditionPathExists=/var/lib/duelo-magos/duelo.db
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/publicar-duelo --copia
+Nice=10

@@ -47,7 +47,7 @@ DISCO_PC='D:\backups_portfolio'
 SSH_HOST="Portfolio"   # alias de ~/.ssh/config en el PC (ver docs/DEPLOY-HETZNER.md)
 
 # Datos de las apps fuera de /var/www (rutas DB_PATH, MEDIA_ROOT... de los .env)
-DATOS_APPS=(autopadel constata control conchigestion escucha holgura inspeqr marketing marketing-dev paladium papeleria ready4padel restaurante restaurantes scriptlab-javi senda shawarma tiendas)
+DATOS_APPS=(autopadel constata control conchigestion duelo-magos escucha holgura inspeqr marketing marketing-dev paladium papeleria ready4padel restaurante restaurantes san-palmeras scriptlab-javi senda shawarma tiendas)
 
 fallo() { echo "COPIA FALLIDA: $*" >&2; exit 1; }
 
@@ -92,7 +92,7 @@ done
 # ---------------------------------------------------------------------------
 echo "Bases SQLite:"
 mapfile -t SQLITES < <(find /var/www "${DATOS_APPS[@]/#//var/lib/}" \
-    -name '*.sqlite3' -type f -size +0 -not -path '*/venv/*' 2>/dev/null | sort -u)
+    \( -name '*.sqlite3' -o -name duelo.db \) -type f -size +0 -not -path '*/venv/*' 2>/dev/null | sort -u)
 
 for src in "${SQLITES[@]}"; do
     dst="${W}/bd/sqlite${src}"
@@ -178,7 +178,7 @@ EOF
 # 5) Empaquetar
 # ---------------------------------------------------------------------------
 SISTEMA=()
-for p in etc/nginx etc/letsencrypt etc/systemd/system etc/cron.d etc/cron.daily \
+for p in etc/nginx etc/duelo-magos etc/letsencrypt etc/systemd/system etc/cron.d etc/cron.daily \
          etc/fail2ban etc/postgresql etc/redis etc/ssh/sshd_config etc/ssh/sshd_config.d \
          etc/sudoers.d etc/logrotate.d etc/update-motd.d etc/hosts \
          root/.ssh/authorized_keys usr/local/bin var/spool/cron/crontabs; do
@@ -209,6 +209,7 @@ nice -n 10 ionice -c3 tar -czf "${DESTINO_TAR}" "${EXTRA[@]}" \
     --exclude='var/lib/escucha/modelos' \
     --anchored --exclude='var/*.sqlite3' --exclude='var/*.sqlite3-journal' \
     --exclude='var/*.sqlite3-wal' --exclude='var/*.sqlite3-shm' \
+    --exclude='var/lib/duelo-magos/duelo.db*' \
     -C "${W}" LEEME.txt bd entorno \
     -C / var/www "${DATOS[@]}" "${SISTEMA[@]}" >&3 || rc=$?
 # 1 = algun fichero cambio mientras se leia (logs, sesiones): no invalida la copia

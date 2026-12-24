@@ -27,6 +27,7 @@ fallo() { echo "ERROR: $*" >&2; exit 1; }
 [ $# -ge 2 ] || uso
 juego=$1; accion=$2
 [[ $juego =~ ^[a-z0-9][a-z0-9-]{0,40}$ ]] || fallo "nombre de juego no válido: $juego"
+[ "$juego" != duelo-magos ] || fallo "DUELO DE MAGOS no es estático: se publica con publicar-duelo"
 
 dir=$BASE/$juego
 releases=$dir/releases

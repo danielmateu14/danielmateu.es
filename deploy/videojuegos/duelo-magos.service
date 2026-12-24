@@ -1,0 +1,46 @@
+# DUELO DE MAGOS (24/12/2026): un único proceso de Node sirve la web, la API y el WebSocket en 127.0.0.1:5290.
+# SIEMPRE encendido (las salas y la cola de correos viven en memoria) y una sola instancia.
+# Código en /var/www/videojuegos/duelo-magos/current (lo instala publicar-duelo); base en /var/lib/duelo-magos.
+# Node 26 propio en /opt/node-26 (enlace a la versión descargada de nodejs.org); el Node 18 del sistema no se toca.
+# Enlazado desde /etc/systemd/system/.
+[Unit]
+Description=DUELO DE MAGOS - web, API y partidas online (Node en 127.0.0.1:5290)
+After=network-online.target
+Wants=network-online.target
+# Sin ninguna versión publicada no hay nada que arrancar.
+ConditionPathExists=/var/www/videojuegos/duelo-magos/current/servidor/index.mjs
+
+[Service]
+User=duelo-magos
+Group=duelo-magos
+WorkingDirectory=/var/www/videojuegos/duelo-magos/current
+# Puerto, base, URL pública y correo. root 600: lo lee systemd, no el usuario del juego.
+EnvironmentFile=/etc/duelo-magos/entorno.env
+Environment=NODE_ENV=production NODE_OPTIONS=--max-old-space-size=256
+ExecStart=/opt/node-26/bin/node servidor/index.mjs
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+# El servidor va justo de RAM y aquí viven apps reales: techo de memoria y de CPU (hay 2 núcleos).
+MemoryMax=400M
+CPUQuota=100%
+TasksMax=64
+LimitNOFILE=8192
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/var/lib/duelo-magos
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
